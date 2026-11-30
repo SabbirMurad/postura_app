@@ -300,7 +300,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get guideB1 => 'Houd telefoon op ooghoogte van de medewerker';
 
   @override
-  String get guideB2 => 'Sta naast de medewerker (90° hoek)';
+  String get guideB2 => 'Sta aan de kant van de muishand van de medewerker (90° hoek)';
 
   @override
   String get guideB3 => 'Zorg dat het hele lichaam zichtbaar is';

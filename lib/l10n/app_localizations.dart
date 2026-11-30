@@ -684,7 +684,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideB2.
   ///
   /// In en, this message translates to:
-  /// **'Stand at worker\'s side (90° angle)'**
+  /// **'Stand on the worker\'s mouse-hand side (90° angle)'**
   String get guideB2;
 
   /// No description provided for @guideB3.

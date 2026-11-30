@@ -300,7 +300,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get guideB1 => 'Halte das Telefon auf Augenhöhe der Person';
 
   @override
-  String get guideB2 => 'Stehe neben der Person (90° Winkel)';
+  String get guideB2 => 'Stehe auf der Seite der Maushand der Person (90° Winkel)';
 
   @override
   String get guideB3 => 'Stelle sicher, dass der ganze Körper sichtbar ist';

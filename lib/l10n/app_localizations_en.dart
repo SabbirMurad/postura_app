@@ -300,7 +300,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guideB1 => 'Hold phone at worker\'s eye level';
 
   @override
-  String get guideB2 => 'Stand at worker\'s side (90° angle)';
+  String get guideB2 => 'Stand on the worker\'s mouse-hand side (90° angle)';
 
   @override
   String get guideB3 => 'Ensure full body visible in frame';

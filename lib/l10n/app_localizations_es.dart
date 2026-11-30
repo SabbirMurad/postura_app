@@ -300,7 +300,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get guideB1 => 'Sostén el teléfono a la altura de los ojos del trabajador';
 
   @override
-  String get guideB2 => 'Párate al lado del trabajador (ángulo de 90°)';
+  String get guideB2 => 'Párate del lado de la mano con la que el trabajador usa el ratón (ángulo de 90°)';
 
   @override
   String get guideB3 => 'Asegúrate de que todo el cuerpo sea visible';
