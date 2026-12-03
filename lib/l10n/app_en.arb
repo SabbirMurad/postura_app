@@ -2,15 +2,15 @@
   "@@locale": "en",
 
   "splashTitle": "Let's improve your",
-  "splashSubtitle": "PostureCare helps users assess their posture, get ISO-aligned corrections, follow personalized exercises, and track improvements for healthier work habits",
+  "splashSubtitle": "Postura helps you assess your posture, get ISO-aligned corrections, follow personalised exercises and track your progress towards healthier work habits.",
 
   "onboardingTitle1": "Improve Posture. Reduce Pain",
   "onboardingTitle2": "Start Your ISO-Aligned Assessment",
   "onboardingTitle3": "Science-Backed Posture Insights",
   "skip": "Skip",
 
-  "welcomeTitle": "Welcome to Posture care",
-  "welcomeSubtitle": "PostureCare helps users assess their posture, get ISO-aligned corrections, follow personalized exercises!",
+  "welcomeTitle": "Welcome to Postura",
+  "welcomeSubtitle": "Postura helps you assess your posture, get ISO-aligned corrections and follow exercises made for you.",
   "createNewAccount": "Create new account",
   "login": "Login",
 
@@ -134,7 +134,7 @@
   "compliance": "Compliance",
   "yourOverallScore": "Your overall score:",
   "immediateCorrection": "Immediate correction required",
-  "detailsAnalysis": "Details Analysis",
+  "detailsAnalysis": "Detailed Analysis",
   "detailedAnalysis": "Detailed Analysis",
   "riskByBodyRegion": "Risk by Body Region",
   "viewCorrection": "View corrections",
@@ -154,8 +154,8 @@
   "welcomeToPostura": "Welcome to Postura",
   "immediateCorrectionRequired": "Immediate correction required!",
   "scanYourPosture": "Scan your posture!",
-  "scanYourPostureSubtitle": "Scan and get personalized posture",
-  "scanAndGetPersonalizedPosture": "Scan and get personalized posture",
+  "scanYourPostureSubtitle": "Get your ROSA score and personalised advice",
+  "scanAndGetPersonalizedPosture": "Get your ROSA score and personalised advice",
   "accountSettings": "Account Settings",
   "notifications": "Notifications",
   "elearning": "E-Learning",
@@ -183,7 +183,7 @@
   "companyUser": "Company User",
   "donHaveAnAccount": "Don't have an account?",
   "signUp": "Sign up",
-  "forgetCredential": "Forget Credential",
+  "forgetCredential": "Forgot password?",
 
   "verifyEmail": "Verify Your Email",
   "confirmEmail": "Confirm Email",
@@ -2631,5 +2631,13 @@
   "flagNearCutoffTitle": "Close to a cutoff",
   "flagNearCutoffText": "The knee or trunk angle sits right at a score boundary, so a small difference could change the score.",
   "provResultTitle": "Provisional result",
-  "provResultBody": "Your ergonomist will check this scan. The result may change after their review."
+  "provResultBody": "Your ergonomist will check this scan. The result may change after their review.",
+  "settingsGroupAccount": "Account",
+  "settingsGroupLearning": "Learning",
+  "settingsGroupPreferences": "Preferences",
+  "settingsGroupAbout": "About",
+  "@settingsGroupAccount": {"description": "Settings page section title"},
+  "@settingsGroupLearning": {"description": "Settings page section title"},
+  "@settingsGroupPreferences": {"description": "Settings page section title"},
+  "@settingsGroupAbout": {"description": "Settings page section title"}
 }

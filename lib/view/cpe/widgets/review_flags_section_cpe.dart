@@ -27,7 +27,9 @@ class ReviewFlagsSectionCPE extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14.r),
-        border: toCheck > 0 ? Border.all(color: _amber.withValues(alpha: 0.5)) : null,
+        border: toCheck > 0
+            ? Border.all(color: _amber.withValues(alpha: 0.5))
+            : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,13 +101,18 @@ class _FlagRow extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w600,
-                    color: flag.escalate ? AppColors.text : AppColors.secondaryText,
+                    color: flag.escalate
+                        ? AppColors.text
+                        : AppColors.secondaryText,
                   ),
                 ),
                 SizedBox(height: 2.h),
                 Text(
                   flag.explanation,
-                  style: TextStyle(fontSize: 12.sp, color: AppColors.secondaryText),
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    color: AppColors.secondaryText,
+                  ),
                 ),
               ],
             ),
@@ -125,7 +132,7 @@ class ReviewFlagBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
       decoration: BoxDecoration(
         color: _amber.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20.r),
@@ -133,8 +140,8 @@ class ReviewFlagBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.flag_rounded, size: 12.sp, color: _amber),
-          SizedBox(width: 3.w),
+          Icon(Icons.flag_rounded, size: 13.sp, color: _amber),
+          SizedBox(width: 4.w),
           Text(
             loc.flagToCheck(count),
             style: TextStyle(

@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:posture_detector_app/constants/colors.dart';
+import 'package:posture_detector_app/provider/locale_provider.dart';
 import 'package:posture_detector_app/routes.dart';
 import 'package:posture_detector_app/provider/author.dart';
 import 'package:posture_detector_app/l10n/app_localizations.dart';
 import 'package:posture_detector_app/common/dialogs/logout_confirm_dialog.dart';
-import 'package:posture_detector_app/common/widgets/profile_info_container.dart';
-import 'package:posture_detector_app/common/widgets/settings_container.dart';
+import 'package:posture_detector_app/common/widgets/settings_group.dart';
 import 'package:posture_detector_app/gen/assets.gen.dart';
 
 class SettingScreenCPE extends ConsumerWidget {
@@ -18,68 +18,85 @@ class SettingScreenCPE extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final loc = AppLocalizations.of(context)!;
     final profile = ref.watch(authorNotifierProvider).value;
+    final locale = ref.watch(localeProvider);
 
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: SafeArea(
         child: SingleChildScrollView(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  // EN: "Settings"
-                  loc.settings,
-                  style: TextStyle(
-                    fontSize: 20.sp,
-                    fontWeight: FontWeight.w600,
+          padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 32.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // EN: "Settings"
+              Text(
+                loc.settings,
+                style: TextStyle(
+                  fontSize: 24.sp,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.3,
+                  color: AppColors.text,
+                ),
+              ),
+              SizedBox(height: 16.h),
+              ProfileHeaderCard(
+                name: profile?.fullName ?? loc.userFallbackName,
+                role: profile?.role ?? loc.roleLabel,
+                email: profile?.email,
+              ),
+              SizedBox(height: 24.h),
+              SettingsGroup(
+                title: loc.settingsGroupAccount,
+                children: [
+                  SettingsRow(
+                    iconPath: Assets.icons.auth.person.path,
+                    tint: AppColors.primaryColor,
+                    // EN: "Account Settings"
+                    title: loc.accountSettings,
+                    onTap: () => context.push(AppRoute.businessAccountSettings),
                   ),
-                ),
-                SizedBox(height: 15.h),
-                ProfileInfoContainer(
-                  userName: profile?.fullName ?? loc.userFallbackName,
-                  role: profile?.role ?? loc.roleLabel,
-                ),
-
-                SizedBox(height: 12.h),
-                SettingsContainer(
-                  iconData: Assets.icons.auth.person.path,
-                  // EN: "Account Settings"
-                  title: loc.accountSettings,
-                  onTap: () {
-                    context.push(AppRoute.businessAccountSettings);
-                  },
-                ),
-                SizedBox(height: 12.h),
-                SettingsContainer(
-                  iconData: Assets.icons.general.language.path,
-                  // EN: "Language"
-                  title: loc.language,
-                  onTap: () {
-                    context.push(AppRoute.businessLanguage);
-                  },
-                ),
-                SizedBox(height: 12.h),
-                SettingsContainer(
-                  iconData: Assets.icons.general.policy.path,
-                  // EN: "Privacy & Policy"
-                  title: loc.privacyPolicy,
-                  onTap: () {
-                    context.push(AppRoute.privacyPolicy);
-                  },
-                ),
-                SizedBox(height: 12.h),
-                SettingsContainer(
-                  iconData: Assets.icons.general.logout.path,
-                  // EN: "Logout"
-                  title: loc.logout,
-                  onTap: () {
-                    showLogoutConfirmDialog(context);
-                  },
-                ),
-              ],
-            ),
+                ],
+              ),
+              SizedBox(height: 20.h),
+              SettingsGroup(
+                title: loc.settingsGroupPreferences,
+                children: [
+                  SettingsRow(
+                    iconPath: Assets.icons.general.language.path,
+                    tint: const Color(0xFF1A9E8F),
+                    // EN: "Language"
+                    title: loc.language,
+                    value: languageDisplayName(locale),
+                    onTap: () => context.push(AppRoute.businessLanguage),
+                  ),
+                ],
+              ),
+              SizedBox(height: 20.h),
+              SettingsGroup(
+                title: loc.settingsGroupAbout,
+                children: [
+                  SettingsRow(
+                    iconPath: Assets.icons.general.policy.path,
+                    tint: const Color(0xFF5B6B82),
+                    // EN: "Privacy & Policy"
+                    title: loc.privacyPolicy,
+                    onTap: () => context.push(AppRoute.privacyPolicy),
+                  ),
+                ],
+              ),
+              SizedBox(height: 20.h),
+              SettingsGroup(
+                children: [
+                  SettingsRow(
+                    iconPath: Assets.icons.general.logout.path,
+                    // EN: "Logout"
+                    title: loc.logout,
+                    destructive: true,
+                    onTap: () => showLogoutConfirmDialog(context),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),

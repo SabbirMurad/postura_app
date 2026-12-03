@@ -2,15 +2,15 @@
   "@@locale": "es",
 
   "splashTitle": "Mejoremos tu",
-  "splashSubtitle": "PostureCare ayuda a los usuarios a evaluar su postura, obtener correcciones alineadas con ISO, seguir ejercicios personalizados y registrar mejoras para hábitos de trabajo más saludables",
+  "splashSubtitle": "Postura ayuda a los usuarios a evaluar su postura, obtener correcciones alineadas con ISO, seguir ejercicios personalizados y registrar mejoras para hábitos de trabajo más saludables",
 
   "onboardingTitle1": "Mejora tu postura. Reduce el dolor",
   "onboardingTitle2": "Comienza tu evaluación alineada con ISO",
   "onboardingTitle3": "Información de postura respaldada por la ciencia",
   "skip": "Saltar",
 
-  "welcomeTitle": "Bienvenido a PostureCare",
-  "welcomeSubtitle": "PostureCare ayuda a los usuarios a evaluar su postura, obtener correcciones alineadas con ISO y seguir ejercicios personalizados",
+  "welcomeTitle": "Bienvenido a Postura",
+  "welcomeSubtitle": "Postura ayuda a los usuarios a evaluar su postura, obtener correcciones alineadas con ISO y seguir ejercicios personalizados",
   "createNewAccount": "Crear nueva cuenta",
   "login": "Iniciar sesión",
 
@@ -154,8 +154,8 @@
   "welcomeToPostura": "Bienvenido a Postura",
   "immediateCorrectionRequired": "Se requiere corrección inmediata!",
   "scanYourPosture": "¡Escanea tu postura!",
-  "scanYourPostureSubtitle": "Escanea y recibe postura personalizada",
-  "scanAndGetPersonalizedPosture": "Escanea y obtén una postura personalizada",
+  "scanYourPostureSubtitle": "Obtén tu puntuación ROSA y recomendaciones personalizadas",
+  "scanAndGetPersonalizedPosture": "Obtén tu puntuación ROSA y recomendaciones personalizadas",
   "accountSettings": "Configuración de cuenta",
   "notifications": "Notificaciones",
   "language": "Idioma",
@@ -182,7 +182,7 @@
   "companyUser": "Usuario empresarial",
   "donHaveAnAccount": "¿No tienes una cuenta?",
   "signUp": "Regístrate",
-  "forgetCredential": "Olvidé mis credenciales",
+  "forgetCredential": "¿Olvidaste tu contraseña?",
 
   "verifyEmail": "Verifica tu correo electrónico",
   "confirmEmail": "Confirma correo electrónico",
@@ -929,5 +929,9 @@
   "flagNearCutoffTitle": "Cerca de un umbral",
   "flagNearCutoffText": "El ángulo de rodilla o de tronco está justo en un límite, así que una pequeña diferencia podría cambiar la puntuación.",
   "provResultTitle": "Resultado provisional",
-  "provResultBody": "Tu ergónomo revisará este escaneo. El resultado puede cambiar después de su revisión."
+  "provResultBody": "Tu ergónomo revisará este escaneo. El resultado puede cambiar después de su revisión.",
+  "settingsGroupAccount": "Cuenta",
+  "settingsGroupLearning": "Aprendizaje",
+  "settingsGroupPreferences": "Preferencias",
+  "settingsGroupAbout": "Información"
 }

@@ -108,7 +108,7 @@ abstract class AppLocalizations {
   /// No description provided for @splashSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'PostureCare helps users assess their posture, get ISO-aligned corrections, follow personalized exercises, and track improvements for healthier work habits'**
+  /// **'Postura helps you assess your posture, get ISO-aligned corrections, follow personalised exercises and track your progress towards healthier work habits.'**
   String get splashSubtitle;
 
   /// No description provided for @onboardingTitle1.
@@ -138,13 +138,13 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Posture care'**
+  /// **'Welcome to Postura'**
   String get welcomeTitle;
 
   /// No description provided for @welcomeSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'PostureCare helps users assess their posture, get ISO-aligned corrections, follow personalized exercises!'**
+  /// **'Postura helps you assess your posture, get ISO-aligned corrections and follow exercises made for you.'**
   String get welcomeSubtitle;
 
   /// No description provided for @createNewAccount.
@@ -792,7 +792,7 @@ abstract class AppLocalizations {
   /// No description provided for @detailsAnalysis.
   ///
   /// In en, this message translates to:
-  /// **'Details Analysis'**
+  /// **'Detailed Analysis'**
   String get detailsAnalysis;
 
   /// No description provided for @detailedAnalysis.
@@ -906,13 +906,13 @@ abstract class AppLocalizations {
   /// No description provided for @scanYourPostureSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Scan and get personalized posture'**
+  /// **'Get your ROSA score and personalised advice'**
   String get scanYourPostureSubtitle;
 
   /// No description provided for @scanAndGetPersonalizedPosture.
   ///
   /// In en, this message translates to:
-  /// **'Scan and get personalized posture'**
+  /// **'Get your ROSA score and personalised advice'**
   String get scanAndGetPersonalizedPosture;
 
   /// No description provided for @accountSettings.
@@ -1074,7 +1074,7 @@ abstract class AppLocalizations {
   /// No description provided for @forgetCredential.
   ///
   /// In en, this message translates to:
-  /// **'Forget Credential'**
+  /// **'Forgot password?'**
   String get forgetCredential;
 
   /// No description provided for @verifyEmail.
@@ -5438,6 +5438,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your ergonomist will check this scan. The result may change after their review.'**
   String get provResultBody;
+
+  /// Settings page section title
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get settingsGroupAccount;
+
+  /// Settings page section title
+  ///
+  /// In en, this message translates to:
+  /// **'Learning'**
+  String get settingsGroupLearning;
+
+  /// Settings page section title
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get settingsGroupPreferences;
+
+  /// Settings page section title
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsGroupAbout;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

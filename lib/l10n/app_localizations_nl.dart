@@ -12,7 +12,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get splashTitle => 'Laten we je verbeteren';
 
   @override
-  String get splashSubtitle => 'PostureCare helpt gebruikers hun houding te beoordelen, ISO-gecorrigeerde verbeteringen te krijgen, gepersonaliseerde oefeningen te volgen en verbeteringen bij te houden voor gezondere werkgewoonten';
+  String get splashSubtitle => 'Postura helpt gebruikers hun houding te beoordelen, ISO-gecorrigeerde verbeteringen te krijgen, gepersonaliseerde oefeningen te volgen en verbeteringen bij te houden voor gezondere werkgewoonten';
 
   @override
   String get onboardingTitle1 => 'Verbeter houding. Verminder pijn';
@@ -27,10 +27,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get skip => 'Overslaan';
 
   @override
-  String get welcomeTitle => 'Welkom bij PostureCare';
+  String get welcomeTitle => 'Welkom bij Postura';
 
   @override
-  String get welcomeSubtitle => 'PostureCare helpt gebruikers hun houding te beoordelen, ISO-gecorrigeerde verbeteringen te krijgen en gepersonaliseerde oefeningen te volgen';
+  String get welcomeSubtitle => 'Postura helpt gebruikers hun houding te beoordelen, ISO-gecorrigeerde verbeteringen te krijgen en gepersonaliseerde oefeningen te volgen';
 
   @override
   String get createNewAccount => 'Nieuw account aanmaken';
@@ -411,10 +411,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get scanYourPosture => 'Scan je houding!';
 
   @override
-  String get scanYourPostureSubtitle => 'Scan en ontvang gepersonaliseerde houding';
+  String get scanYourPostureSubtitle => 'Ontvang je ROSA-score en persoonlijk advies';
 
   @override
-  String get scanAndGetPersonalizedPosture => 'Scan en krijg een gepersonaliseerde houding';
+  String get scanAndGetPersonalizedPosture => 'Ontvang je ROSA-score en persoonlijk advies';
 
   @override
   String get accountSettings => 'Accountinstellingen';
@@ -495,7 +495,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get signUp => 'Aanmelden';
 
   @override
-  String get forgetCredential => 'Wachtwoord vergeten';
+  String get forgetCredential => 'Wachtwoord vergeten?';
 
   @override
   String get verifyEmail => 'Verifieer je e-mail';
@@ -2777,4 +2777,16 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get provResultBody => 'Je ergonoom controleert deze scan nog. Het resultaat kan daarna veranderen.';
+
+  @override
+  String get settingsGroupAccount => 'Account';
+
+  @override
+  String get settingsGroupLearning => 'Leren';
+
+  @override
+  String get settingsGroupPreferences => 'Voorkeuren';
+
+  @override
+  String get settingsGroupAbout => 'Over';
 }

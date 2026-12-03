@@ -2,15 +2,15 @@
   "@@locale": "nl",
 
   "splashTitle": "Laten we je verbeteren",
-  "splashSubtitle": "PostureCare helpt gebruikers hun houding te beoordelen, ISO-gecorrigeerde verbeteringen te krijgen, gepersonaliseerde oefeningen te volgen en verbeteringen bij te houden voor gezondere werkgewoonten",
+  "splashSubtitle": "Postura helpt gebruikers hun houding te beoordelen, ISO-gecorrigeerde verbeteringen te krijgen, gepersonaliseerde oefeningen te volgen en verbeteringen bij te houden voor gezondere werkgewoonten",
 
   "onboardingTitle1": "Verbeter houding. Verminder pijn",
   "onboardingTitle2": "Start je ISO-georiënteerde beoordeling",
   "onboardingTitle3": "Wetenschappelijk onderbouwde houdingsinzichten",
   "skip": "Overslaan",
 
-  "welcomeTitle": "Welkom bij PostureCare",
-  "welcomeSubtitle": "PostureCare helpt gebruikers hun houding te beoordelen, ISO-gecorrigeerde verbeteringen te krijgen en gepersonaliseerde oefeningen te volgen",
+  "welcomeTitle": "Welkom bij Postura",
+  "welcomeSubtitle": "Postura helpt gebruikers hun houding te beoordelen, ISO-gecorrigeerde verbeteringen te krijgen en gepersonaliseerde oefeningen te volgen",
   "createNewAccount": "Nieuw account aanmaken",
   "login": "Inloggen",
 
@@ -153,8 +153,8 @@
   "welcomeToPostura": "Welkom bij Postura",
   "immediateCorrectionRequired": "Onmiddellijke correctie vereist!",
   "scanYourPosture": "Scan je houding!",
-  "scanYourPostureSubtitle": "Scan en ontvang gepersonaliseerde houding",
-  "scanAndGetPersonalizedPosture": "Scan en krijg een gepersonaliseerde houding",
+  "scanYourPostureSubtitle": "Ontvang je ROSA-score en persoonlijk advies",
+  "scanAndGetPersonalizedPosture": "Ontvang je ROSA-score en persoonlijk advies",
   "accountSettings": "Accountinstellingen",
   "notifications": "Meldingen",
   "elearning": "E-leren",
@@ -182,7 +182,7 @@
   "companyUser": "Bedrijf gebruiker",
   "donHaveAnAccount": "Heb je nog geen account?",
   "signUp": "Aanmelden",
-  "forgetCredential": "Wachtwoord vergeten",
+  "forgetCredential": "Wachtwoord vergeten?",
 
   "verifyEmail": "Verifieer je e-mail",
   "confirmEmail": "Bevestig e-mail",
@@ -929,5 +929,9 @@
   "flagNearCutoffTitle": "Dicht bij een grenswaarde",
   "flagNearCutoffText": "De knie- of romphoek zit precies op een scoregrens, dus een klein verschil kan de score veranderen.",
   "provResultTitle": "Voorlopig resultaat",
-  "provResultBody": "Je ergonoom controleert deze scan nog. Het resultaat kan daarna veranderen."
+  "provResultBody": "Je ergonoom controleert deze scan nog. Het resultaat kan daarna veranderen.",
+  "settingsGroupAccount": "Account",
+  "settingsGroupLearning": "Leren",
+  "settingsGroupPreferences": "Voorkeuren",
+  "settingsGroupAbout": "Over"
 }

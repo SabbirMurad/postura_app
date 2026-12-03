@@ -10,6 +10,7 @@ import 'package:posture_detector_app/common/widgets/height_input_field.dart';
 import 'package:posture_detector_app/l10n/app_localizations.dart';
 import 'package:posture_detector_app/common/widgets/primary_button.dart';
 import 'package:posture_detector_app/common/widgets/selection_chip.dart';
+import 'package:posture_detector_app/common/widgets/ui_kit.dart';
 import 'package:posture_detector_app/provider/assessment.dart';
 import 'package:posture_detector_app/routes.dart';
 
@@ -107,23 +108,28 @@ class _SelectBodyRegionScreenState
                       ),
                       SizedBox(height: 32.h),
                     ] else
-                      SizedBox(height: 52.h),
-                    Wrap(
-                      spacing: 8.w,
-                      runSpacing: 8.w,
-                      children: allBodyRegions.toList().map((region) {
-                        final isSelected = assessment.selectedBodyRegions
-                            .contains(region);
-                        return GestureDetector(
-                          onTap: () => ref
-                              .read(assessmentNotifierProvider.notifier)
-                              .toggleRegion(region),
-                          child: SelectionChip(
-                            title: region.label,
-                            selected: isSelected,
-                          ),
-                        );
-                      }).toList(),
+                      SizedBox(height: 28.h),
+                    AppCard(
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: Wrap(
+                          spacing: 8.w,
+                          runSpacing: 10.w,
+                          children: allBodyRegions.toList().map((region) {
+                            final isSelected = assessment.selectedBodyRegions
+                                .contains(region);
+                            return GestureDetector(
+                              onTap: () => ref
+                                  .read(assessmentNotifierProvider.notifier)
+                                  .toggleRegion(region),
+                              child: SelectionChip(
+                                title: region.label,
+                                selected: isSelected,
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ),
                     ),
                     Spacer(),
                     SizedBox(height: 24.h),

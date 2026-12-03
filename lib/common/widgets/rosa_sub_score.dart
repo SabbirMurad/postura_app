@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:posture_detector_app/common/widgets/ui_kit.dart';
 import 'package:posture_detector_app/constants/colors.dart';
 import 'package:posture_detector_app/view/home/home_screen.dart';
 
@@ -18,54 +19,62 @@ class RosaSubScoreItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+      padding: EdgeInsets.all(12.w),
       width: (1.sw - 40.w - 12.w) / 2,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(
-          color: AppColors.secondaryText.withValues(alpha: 0.15),
-        ),
-      ),
+      decoration: AppUi.card(radius: 14.r),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SvgPicture.asset(
-            'assets/icons/rosa/${item.category.replaceAll(' ', '_').toLowerCase()}.svg',
-            width: 28.w,
-            height: 28.w,
+          Row(
+            children: [
+              Container(
+                width: 36.w,
+                height: 36.w,
+                padding: EdgeInsets.all(7.w),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF2F5F9),
+                  borderRadius: BorderRadius.circular(10.r),
+                ),
+                child: SvgPicture.asset(
+                  'assets/icons/rosa/${item.category.replaceAll(' ', '_').toLowerCase()}.svg',
+                ),
+              ),
+              const Spacer(),
+              Text(
+                item.score,
+                style: TextStyle(
+                  fontSize: 22.sp,
+                  height: 1.0,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.text,
+                ),
+              ),
+            ],
           ),
-          SizedBox(height: 6.w),
+          SizedBox(height: 10.h),
           Text(
             item.displayLabel,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 14.sp,
               fontWeight: FontWeight.w600,
               color: AppColors.text,
             ),
           ),
-          SizedBox(height: 8.w),
-          Text(
-            item.score,
-            style: TextStyle(
-              fontSize: 13.sp,
-              color: AppColors.secondaryText,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          SizedBox(height: 8.w),
+          SizedBox(height: 6.h),
           Container(
             padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
             decoration: BoxDecoration(
               color: statusColor.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(20.r),
-              border: Border.all(color: statusColor.withValues(alpha: 0.4)),
             ),
             child: Text(
               item.status.label,
               style: TextStyle(
                 fontSize: 11.sp,
-                color: statusColor,
-                fontWeight: FontWeight.w500,
+                color: darken(statusColor, 0.1),
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),

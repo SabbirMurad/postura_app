@@ -23,44 +23,41 @@ class CpeHomeHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text(
-                  '${loc.rvwGreetingName(userName)} ',
-                  style: TextStyle(
-                    fontSize: 20.sp,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1A1A2E),
-                  ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                loc.welcomeToPostura,
+                style: TextStyle(
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.secondaryText,
                 ),
-                const Text('👋', style: TextStyle(fontSize: 20)),
-              ],
-            ),
-            SizedBox(height: 2.h),
-            Text(
-              // EN: "Stand Tall, Feel Great"
-              loc.welcomeToPostura,
-              style: TextStyle(
-                fontSize: 13.sp,
-                color: const Color(0xFF8A8FA3),
-                fontWeight: FontWeight.w400,
               ),
-            ),
-          ],
+              SizedBox(height: 2.h),
+              // First name only, matching the employee home.
+              Text(
+                '${loc.rvwGreetingName(userName.trim().split(RegExp(r'\s+')).first)} 👋',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 22.sp,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.3,
+                  color: AppColors.text,
+                ),
+              ),
+            ],
+          ),
         ),
         Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24.r),
-            color: Colors.grey[200],
+            color: const Color(0xFFEAF3FD),
             image: avatarUrl.isNotEmpty
                 ? DecorationImage(image: CachedNetworkImageProvider(avatarUrl))
                 : null,
-            border: Border.all(
-              color: AppColors.secondaryText.withValues(alpha: 0.15),
-            ),
           ),
           width: 48.w,
           height: 48.w,

@@ -1,3 +1,4 @@
+import 'package:posture_detector_app/common/widgets/rosa_score_card.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -6,7 +7,6 @@ import 'package:posture_detector_app/common/widgets/provisional_result_card.dart
 import 'package:posture_detector_app/common/widgets/rosa_score_comparison.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:posture_detector_app/common/widgets/custom_toast.dart';
 import 'package:posture_detector_app/common/widgets/recovery_outlook_banner.dart';
 import 'package:posture_detector_app/common/widgets/rosa_sub_score.dart';
@@ -265,62 +265,11 @@ class _HomeScreenBusinessState extends ConsumerState<HomeScreenBusiness> {
     final risk = _finalScoreRisk(score.finalScore);
     final scoreColor = _riskColor(risk);
 
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-      decoration: BoxDecoration(
-        color: scoreColor.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: scoreColor.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              SvgPicture.asset(
-                'assets/icons/rosa/final_rosa.svg',
-                width: 40.w,
-                height: 40.w,
-              ),
-              SizedBox(height: 6.w),
-              Text(
-                '${score.finalScore} / 10',
-                style: TextStyle(
-                  fontSize: 28.sp,
-                  fontWeight: FontWeight.w700,
-                  color: scoreColor,
-                ),
-              ),
-            ],
-          ),
-          SizedBox(width: 16.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _finalLabel(score.finalScore),
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w600,
-                    color: scoreColor,
-                  ),
-                ),
-                SizedBox(height: 4.h),
-                Text(
-                  _actionLevel(score.finalScore),
-                  style: TextStyle(
-                    fontSize: 11.sp,
-                    color: AppColors.secondaryText,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    return RosaScoreCard(
+      score: score.finalScore,
+      color: scoreColor,
+      label: _finalLabel(score.finalScore),
+      actionLevel: _actionLevel(score.finalScore),
     );
   }
 

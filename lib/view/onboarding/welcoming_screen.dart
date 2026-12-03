@@ -43,7 +43,7 @@ class WelcomingScreen extends StatelessWidget {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 24.w),
               child: Text(
-                // EN: "PostureCare helps users assess their posture, get ISO-aligned corrections, follow personalized exercises!"
+                // EN: "Postura helps you assess your posture, get ISO-aligned corrections and follow exercises made for you."
                 loc.welcomeSubtitle,
                 style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w400),
                 textAlign: TextAlign.center,

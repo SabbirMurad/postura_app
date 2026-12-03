@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:posture_detector_app/constants/colors.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:posture_detector_app/l10n/app_localizations.dart';
 import 'package:posture_detector_app/provider/cpe_assessment.dart';
@@ -125,10 +126,10 @@ class SubmitButtonCPE extends StatelessWidget {
                   }
                 },
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF2563EB),
-            disabledBackgroundColor: const Color(
-              0xFF2563EB,
-            ).withValues(alpha: 0.5),
+            backgroundColor: AppColors.primaryColor,
+            disabledBackgroundColor: AppColors.primaryColor.withValues(
+              alpha: 0.5,
+            ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14.r),
             ),

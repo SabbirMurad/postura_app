@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:posture_detector_app/common/widgets/app_top_section.dart';
 import 'package:posture_detector_app/common/widgets/primary_button.dart';
 import 'package:posture_detector_app/common/widgets/selection_chip.dart';
+import 'package:posture_detector_app/common/widgets/ui_kit.dart';
 import 'package:posture_detector_app/constants/colors.dart';
 import 'package:posture_detector_app/l10n/app_localizations.dart';
 import 'package:posture_detector_app/provider/assessment.dart';
@@ -35,18 +36,20 @@ class _WorkAbilityRecoveryOutlookScreenState
   int _workplaceSupport = 0;
 
   void _continue() {
-    ref.read(assessmentNotifierProvider.notifier).setYellowFlagAnswers(
-      YellowFlagAnswers(
-        chronicityRisk: _chronicityRisk,
-        rtwExpectancy: _rtwExpectancy,
-        fearAvoidance: _fearAvoidance,
-        lightWorkCapacity: _lightWorkCapacity,
-        sleepInterference: _sleepInterference,
-        presenteeism: _presenteeism,
-        previousAbsence: _previousAbsence,
-        workplaceSupport: _workplaceSupport,
-      ),
-    );
+    ref
+        .read(assessmentNotifierProvider.notifier)
+        .setYellowFlagAnswers(
+          YellowFlagAnswers(
+            chronicityRisk: _chronicityRisk,
+            rtwExpectancy: _rtwExpectancy,
+            fearAvoidance: _fearAvoidance,
+            lightWorkCapacity: _lightWorkCapacity,
+            sleepInterference: _sleepInterference,
+            presenteeism: _presenteeism,
+            previousAbsence: _previousAbsence,
+            workplaceSupport: _workplaceSupport,
+          ),
+        );
     context.push(AppRoute.redFlagScreening);
   }
 
@@ -66,7 +69,7 @@ class _WorkAbilityRecoveryOutlookScreenState
                 title: loc.workAbilityRecoveryOutlook,
                 subtitle: loc.workAbilityRecoveryOutlookSubtitle,
               ),
-              SizedBox(height: 24.h),
+              SizedBox(height: 20.h),
 
               _SliderQuestion(
                 label: loc.asmOutlookChronicityRisk,
@@ -111,30 +114,37 @@ class _WorkAbilityRecoveryOutlookScreenState
                 onChanged: (v) => setState(() => _presenteeism = v),
               ),
 
-              SizedBox(height: 4.h),
-              Text(
-                loc.asmOutlookPreviousAbsence,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.text,
+              AppCard(
+                margin: EdgeInsets.only(bottom: 12.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      loc.asmOutlookPreviousAbsence,
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.text,
+                      ),
+                    ),
+                    SizedBox(height: 12.h),
+                    Wrap(
+                      spacing: 8.w,
+                      runSpacing: 8.w,
+                      children: PreviousAbsence.values.map((option) {
+                        return GestureDetector(
+                          onTap: () =>
+                              setState(() => _previousAbsence = option),
+                          child: SelectionChip(
+                            title: option.label,
+                            selected: _previousAbsence == option,
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ],
                 ),
               ),
-              SizedBox(height: 12.h),
-              Wrap(
-                spacing: 8.w,
-                runSpacing: 8.w,
-                children: PreviousAbsence.values.map((option) {
-                  return GestureDetector(
-                    onTap: () => setState(() => _previousAbsence = option),
-                    child: SelectionChip(
-                      title: option.label,
-                      selected: _previousAbsence == option,
-                    ),
-                  );
-                }).toList(),
-              ),
-              SizedBox(height: 22.h),
 
               _SliderQuestion(
                 label: loc.asmOutlookWorkplaceSupport,
@@ -186,8 +196,9 @@ class _SliderQuestion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 20.h),
+    return AppCard(
+      margin: EdgeInsets.only(bottom: 12.h),
+      padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 14.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -201,18 +212,12 @@ class _SliderQuestion extends StatelessWidget {
                     color: AppColors.text,
                     fontSize: 14.sp,
                     fontWeight: FontWeight.w600,
+                    height: 1.35,
                   ),
                 ),
               ),
               SizedBox(width: 8.w),
-              Text(
-                '$value / 10',
-                style: TextStyle(
-                  color: AppColors.primaryColor,
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+              ValueBadge(text: '$value / 10'),
             ],
           ),
           Slider(
@@ -221,7 +226,7 @@ class _SliderQuestion extends StatelessWidget {
             max: 10,
             divisions: 10,
             activeColor: AppColors.primaryColor,
-            inactiveColor: AppColors.border,
+            inactiveColor: const Color(0xFFE3E8EF),
             onChanged: (v) => onChanged(v.round()),
           ),
           Row(

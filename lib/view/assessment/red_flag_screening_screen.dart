@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:posture_detector_app/common/widgets/app_top_section.dart';
 import 'package:posture_detector_app/common/widgets/primary_button.dart';
-import 'package:posture_detector_app/common/widgets/selection_chip.dart';
+import 'package:posture_detector_app/common/widgets/ui_kit.dart';
 import 'package:posture_detector_app/constants/colors.dart';
 import 'package:posture_detector_app/l10n/app_localizations.dart';
 import 'package:posture_detector_app/provider/assessment.dart';
@@ -34,18 +34,20 @@ class _RedFlagScreeningScreenState
   bool _severeUnremittingOrNightPain = false;
 
   void _continue() {
-    ref.read(assessmentNotifierProvider.notifier).setRedFlagScreening(
-      RedFlagScreening(
-        newBladderOrBowelDysfunction: _newBladderOrBowelDysfunction,
-        saddleAnaesthesia: _saddleAnaesthesia,
-        progressiveMotorWeakness: _progressiveMotorWeakness,
-        significantRecentTrauma: _significantRecentTrauma,
-        feverOrInfectionOrImmunosuppressionWithBackPain:
-            _feverOrInfectionOrImmunosuppression,
-        cancerHistoryWithNewSpinalPain: _cancerHistoryWithNewSpinalPain,
-        severeUnremittingOrNightPain: _severeUnremittingOrNightPain,
-      ),
-    );
+    ref
+        .read(assessmentNotifierProvider.notifier)
+        .setRedFlagScreening(
+          RedFlagScreening(
+            newBladderOrBowelDysfunction: _newBladderOrBowelDysfunction,
+            saddleAnaesthesia: _saddleAnaesthesia,
+            progressiveMotorWeakness: _progressiveMotorWeakness,
+            significantRecentTrauma: _significantRecentTrauma,
+            feverOrInfectionOrImmunosuppressionWithBackPain:
+                _feverOrInfectionOrImmunosuppression,
+            cancerHistoryWithNewSpinalPain: _cancerHistoryWithNewSpinalPain,
+            severeUnremittingOrNightPain: _severeUnremittingOrNightPain,
+          ),
+        );
     context.push(AppRoute.workstationQuestionnaire);
   }
 
@@ -65,7 +67,7 @@ class _RedFlagScreeningScreenState
                 title: loc.asmRedFlagTitle,
                 subtitle: loc.asmRedFlagSubtitle,
               ),
-              SizedBox(height: 24.h),
+              SizedBox(height: 20.h),
               _BoolQuestion(
                 1,
                 loc.asmRedFlagBladderBowel,
@@ -144,52 +146,14 @@ class _BoolQuestion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
-    return Padding(
-      padding: EdgeInsets.only(bottom: 18.h),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: 22.w,
-                child: Text(
-                  '$number.',
-                  style: TextStyle(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.text,
-                  ),
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  label,
-                  style: TextStyle(fontSize: 14.sp, color: AppColors.text),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: 10.h),
-          Padding(
-            padding: EdgeInsets.only(left: 22.w),
-            child: Wrap(
-              spacing: 8.w,
-              runSpacing: 8.w,
-              children: [
-                GestureDetector(
-                  onTap: () => onChanged(true),
-                  child: SelectionChip(title: loc.yes, selected: value),
-                ),
-                GestureDetector(
-                  onTap: () => onChanged(false),
-                  child: SelectionChip(title: loc.asmNo, selected: !value),
-                ),
-              ],
-            ),
-          ),
-        ],
+    return QuestionCard(
+      number: number,
+      label: label,
+      answer: YesNoPills(
+        value: value,
+        onChanged: onChanged,
+        yes: loc.yes,
+        no: loc.asmNo,
       ),
     );
   }

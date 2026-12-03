@@ -61,9 +61,7 @@ void main() async {
   runApp(
     ProviderScope(
       overrides: [
-        localeProvider.overrideWith(
-          (ref) => savedLocale ?? const Locale('en'),
-        ),
+        localeProvider.overrideWith((ref) => savedLocale ?? const Locale('en')),
       ],
       child: const DeviceIntegrityGate(child: MyApp()),
     ),
@@ -86,8 +84,34 @@ class MyApp extends ConsumerWidget {
         title: 'Postura',
         theme: ThemeData(
           fontFamily: GoogleFonts.inter().fontFamily,
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: AppColors.primaryColor,
+            primary: AppColors.primaryColor,
+            surface: AppColors.surface,
+          ),
+          scaffoldBackgroundColor: AppColors.surface,
           bottomSheetTheme: BottomSheetThemeData(
             backgroundColor: AppColors.surface,
+          ),
+          // One slider look across the pain, outlook and settings screens:
+          // a thicker track, a white thumb and no tick dots.
+          sliderTheme: SliderThemeData(
+            trackHeight: 6,
+            activeTrackColor: AppColors.primaryColor,
+            inactiveTrackColor: const Color(0xFFE3E8EF),
+            thumbColor: Colors.white,
+            thumbShape: const RoundSliderThumbShape(
+              enabledThumbRadius: 11,
+              elevation: 3,
+              pressedElevation: 5,
+            ),
+            overlayShape: const RoundSliderOverlayShape(overlayRadius: 20),
+            tickMarkShape: SliderTickMarkShape.noTickMark,
+            trackShape: const RoundedRectSliderTrackShape(),
+          ),
+          dividerTheme: const DividerThemeData(
+            color: Color(0xFFE6EAF0),
+            thickness: 1,
           ),
         ),
         themeMode: ThemeMode.light,
@@ -108,7 +132,8 @@ class MyApp extends ConsumerWidget {
         locale: locale,
         localeResolutionCallback: (deviceLocale, supportedLocales) {
           for (final supported in supportedLocales) {
-            if (supported.languageCode == deviceLocale?.languageCode) return supported;
+            if (supported.languageCode == deviceLocale?.languageCode)
+              return supported;
           }
           return const Locale('en');
         },

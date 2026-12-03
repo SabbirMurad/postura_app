@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:posture_detector_app/constants/colors.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:posture_detector_app/helpers/app_helper.dart';
 import 'package:posture_detector_app/l10n/app_localizations.dart';
@@ -11,7 +12,11 @@ import 'package:posture_detector_app/view/cpe/widgets/assessment_helpers.dart';
 class SignatureSectionCPE extends StatelessWidget {
   final CpeAssessmentState state;
   final CpeAssessmentNotifier notifier;
-  const SignatureSectionCPE({super.key, required this.state, required this.notifier});
+  const SignatureSectionCPE({
+    super.key,
+    required this.state,
+    required this.notifier,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -108,7 +113,7 @@ class SignatureSectionCPE extends StatelessWidget {
                         child: Icon(
                           Icons.upload_rounded,
                           size: 26.sp,
-                          color: const Color(0xFF2563EB),
+                          color: AppColors.primaryColor,
                         ),
                       ),
                       SizedBox(height: 8.h),
@@ -117,7 +122,7 @@ class SignatureSectionCPE extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 13.sp,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF2563EB),
+                          color: AppColors.primaryColor,
                         ),
                       ),
                     ],

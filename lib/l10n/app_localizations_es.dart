@@ -12,7 +12,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get splashTitle => 'Mejoremos tu';
 
   @override
-  String get splashSubtitle => 'PostureCare ayuda a los usuarios a evaluar su postura, obtener correcciones alineadas con ISO, seguir ejercicios personalizados y registrar mejoras para hábitos de trabajo más saludables';
+  String get splashSubtitle => 'Postura ayuda a los usuarios a evaluar su postura, obtener correcciones alineadas con ISO, seguir ejercicios personalizados y registrar mejoras para hábitos de trabajo más saludables';
 
   @override
   String get onboardingTitle1 => 'Mejora tu postura. Reduce el dolor';
@@ -27,10 +27,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get skip => 'Saltar';
 
   @override
-  String get welcomeTitle => 'Bienvenido a PostureCare';
+  String get welcomeTitle => 'Bienvenido a Postura';
 
   @override
-  String get welcomeSubtitle => 'PostureCare ayuda a los usuarios a evaluar su postura, obtener correcciones alineadas con ISO y seguir ejercicios personalizados';
+  String get welcomeSubtitle => 'Postura ayuda a los usuarios a evaluar su postura, obtener correcciones alineadas con ISO y seguir ejercicios personalizados';
 
   @override
   String get createNewAccount => 'Crear nueva cuenta';
@@ -411,10 +411,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get scanYourPosture => '¡Escanea tu postura!';
 
   @override
-  String get scanYourPostureSubtitle => 'Escanea y recibe postura personalizada';
+  String get scanYourPostureSubtitle => 'Obtén tu puntuación ROSA y recomendaciones personalizadas';
 
   @override
-  String get scanAndGetPersonalizedPosture => 'Escanea y obtén una postura personalizada';
+  String get scanAndGetPersonalizedPosture => 'Obtén tu puntuación ROSA y recomendaciones personalizadas';
 
   @override
   String get accountSettings => 'Configuración de cuenta';
@@ -495,7 +495,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get signUp => 'Regístrate';
 
   @override
-  String get forgetCredential => 'Olvidé mis credenciales';
+  String get forgetCredential => '¿Olvidaste tu contraseña?';
 
   @override
   String get verifyEmail => 'Verifica tu correo electrónico';
@@ -2777,4 +2777,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get provResultBody => 'Tu ergónomo revisará este escaneo. El resultado puede cambiar después de su revisión.';
+
+  @override
+  String get settingsGroupAccount => 'Cuenta';
+
+  @override
+  String get settingsGroupLearning => 'Aprendizaje';
+
+  @override
+  String get settingsGroupPreferences => 'Preferencias';
+
+  @override
+  String get settingsGroupAbout => 'Información';
 }

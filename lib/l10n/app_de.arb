@@ -2,15 +2,15 @@
   "@@locale": "de",
 
   "splashTitle": "Lass uns deine verbessern",
-  "splashSubtitle": "PostureCare hilft Benutzern, ihre Haltung zu bewerten, ISO-konforme Korrekturen zu erhalten, personalisierte Übungen zu folgen und Verbesserungen für gesündere Arbeitsgewohnheiten zu verfolgen",
+  "splashSubtitle": "Postura hilft Benutzern, ihre Haltung zu bewerten, ISO-konforme Korrekturen zu erhalten, personalisierte Übungen zu folgen und Verbesserungen für gesündere Arbeitsgewohnheiten zu verfolgen",
 
   "onboardingTitle1": "Haltung verbessern. Schmerzen reduzieren",
   "onboardingTitle2": "Starte deine ISO-konforme Bewertung",
   "onboardingTitle3": "Wissenschaftlich fundierte Haltungserkenntnisse",
   "skip": "Überspringen",
 
-  "welcomeTitle": "Willkommen bei PostureCare",
-  "welcomeSubtitle": "PostureCare hilft Benutzern, ihre Haltung zu bewerten, ISO-konforme Korrekturen zu erhalten und personalisierte Übungen zu folgen",
+  "welcomeTitle": "Willkommen bei Postura",
+  "welcomeSubtitle": "Postura hilft Benutzern, ihre Haltung zu bewerten, ISO-konforme Korrekturen zu erhalten und personalisierte Übungen zu folgen",
   "createNewAccount": "Neues Konto erstellen",
   "login": "Anmelden",
 
@@ -154,8 +154,8 @@
   "welcomeToPostura": "Willkommen bei Postura",
   "immediateCorrectionRequired": "Sofortige Korrektur erforderlich!",
   "scanYourPosture": "Scanne deine Haltung!",
-  "scanYourPostureSubtitle": "Scanne und erhalte personalisierte Haltung",
-  "scanAndGetPersonalizedPosture": "Scanne und erhalte eine personalisierte Haltung",
+  "scanYourPostureSubtitle": "Erhalte deinen ROSA-Wert und persönliche Empfehlungen",
+  "scanAndGetPersonalizedPosture": "Erhalte deinen ROSA-Wert und persönliche Empfehlungen",
   "accountSettings": "Kontoeinstellungen",
   "notifications": "Benachrichtigungen",
   "language": "Sprache",
@@ -182,7 +182,7 @@
   "companyUser": "Firmenbenutzer",
   "donHaveAnAccount": "Noch kein Konto?",
   "signUp": "Registrieren",
-  "forgetCredential": "Zugangsdaten vergessen",
+  "forgetCredential": "Passwort vergessen?",
 
   "verifyEmail": "E-Mail überprüfen",
   "confirmEmail": "E-Mail bestätigen",
@@ -929,5 +929,9 @@
   "flagNearCutoffTitle": "Nahe an einem Grenzwert",
   "flagNearCutoffText": "Knie- oder Rumpfwinkel liegt genau an einer Bewertungsgrenze, schon eine kleine Abweichung kann die Bewertung ändern.",
   "provResultTitle": "Vorläufiges Ergebnis",
-  "provResultBody": "Dein Ergonom prüft diesen Scan noch. Das Ergebnis kann sich danach ändern."
+  "provResultBody": "Dein Ergonom prüft diesen Scan noch. Das Ergebnis kann sich danach ändern.",
+  "settingsGroupAccount": "Konto",
+  "settingsGroupLearning": "Lernen",
+  "settingsGroupPreferences": "Einstellungen",
+  "settingsGroupAbout": "Info"
 }

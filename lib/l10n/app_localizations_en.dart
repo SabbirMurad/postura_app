@@ -12,7 +12,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get splashTitle => 'Let\'s improve your';
 
   @override
-  String get splashSubtitle => 'PostureCare helps users assess their posture, get ISO-aligned corrections, follow personalized exercises, and track improvements for healthier work habits';
+  String get splashSubtitle => 'Postura helps you assess your posture, get ISO-aligned corrections, follow personalised exercises and track your progress towards healthier work habits.';
 
   @override
   String get onboardingTitle1 => 'Improve Posture. Reduce Pain';
@@ -27,10 +27,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get skip => 'Skip';
 
   @override
-  String get welcomeTitle => 'Welcome to Posture care';
+  String get welcomeTitle => 'Welcome to Postura';
 
   @override
-  String get welcomeSubtitle => 'PostureCare helps users assess their posture, get ISO-aligned corrections, follow personalized exercises!';
+  String get welcomeSubtitle => 'Postura helps you assess your posture, get ISO-aligned corrections and follow exercises made for you.';
 
   @override
   String get createNewAccount => 'Create new account';
@@ -354,7 +354,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get immediateCorrection => 'Immediate correction required';
 
   @override
-  String get detailsAnalysis => 'Details Analysis';
+  String get detailsAnalysis => 'Detailed Analysis';
 
   @override
   String get detailedAnalysis => 'Detailed Analysis';
@@ -411,10 +411,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanYourPosture => 'Scan your posture!';
 
   @override
-  String get scanYourPostureSubtitle => 'Scan and get personalized posture';
+  String get scanYourPostureSubtitle => 'Get your ROSA score and personalised advice';
 
   @override
-  String get scanAndGetPersonalizedPosture => 'Scan and get personalized posture';
+  String get scanAndGetPersonalizedPosture => 'Get your ROSA score and personalised advice';
 
   @override
   String get accountSettings => 'Account Settings';
@@ -495,7 +495,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signUp => 'Sign up';
 
   @override
-  String get forgetCredential => 'Forget Credential';
+  String get forgetCredential => 'Forgot password?';
 
   @override
   String get verifyEmail => 'Verify Your Email';
@@ -2777,4 +2777,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get provResultBody => 'Your ergonomist will check this scan. The result may change after their review.';
+
+  @override
+  String get settingsGroupAccount => 'Account';
+
+  @override
+  String get settingsGroupLearning => 'Learning';
+
+  @override
+  String get settingsGroupPreferences => 'Preferences';
+
+  @override
+  String get settingsGroupAbout => 'About';
 }

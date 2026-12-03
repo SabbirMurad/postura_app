@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:posture_detector_app/common/widgets/app_top_section.dart';
 import 'package:posture_detector_app/common/widgets/primary_button.dart';
 import 'package:posture_detector_app/common/widgets/selection_chip.dart';
+import 'package:posture_detector_app/common/widgets/ui_kit.dart';
 import 'package:posture_detector_app/constants/colors.dart';
 import 'package:posture_detector_app/l10n/app_localizations.dart';
 import 'package:posture_detector_app/models/assessment/workstation_answers.dart';
@@ -48,7 +49,8 @@ class _WorkstationQuestionnaireScreenState
 
   // Who answers the checklist — asked of the employee only.
   AssessmentMode _answeredBy = AssessmentMode.employee;
-  bool get _photosOnly => !_isReview && _answeredBy == AssessmentMode.ergonomist;
+  bool get _photosOnly =>
+      !_isReview && _answeredBy == AssessmentMode.ergonomist;
 
   @override
   void initState() {
@@ -155,47 +157,47 @@ class _WorkstationQuestionnaireScreenState
   DeskDuration _deskDuration = DeskDuration.medium;
 
   WorkstationAnswers _answers() => WorkstationAnswers(
-            frontPhotoAvailable: _frontPhotoAvailable,
-            // Only answered when there's no front photo; otherwise the camera
-            // measures these and the native scorer overrides them.
-            armrestTooWide:
-                _chairHasArmrests && !_frontPhotoAvailable && _armrestTooWide,
-            keyboardDeviation: !_frontPhotoAvailable && _wristDeviation,
-            chairHeightNonAdjustable: !_chairHeightAdjustable,
-            insufficientUnderDeskSpace: !_enoughUnderDeskSpace,
-            seatDepthFit: _seatDepthFit,
-            seatPanNonAdjustable: !_seatPanAdjustable,
-            chairHasArmrests: _chairHasArmrests,
-            armrestNonAdjustable: _chairHasArmrests && !_armrestAdjustable,
-            armrestHardDamaged: _chairHasArmrests && _armrestHardDamaged,
-            usesArmrests: _chairHasArmrests ? _usesArmrests : null,
-            backrestNonAdjustable: !_backrestAdjustable,
-            workSurfaceTooHigh: _workSurfaceTooHigh,
-            lumbarSupport: _lumbarSupport,
-            feetSupported: _feetSupported,
-            usableBackrest: _usableBackrest,
-            // Without armrests the armrest score is already 2, so this answer
-            // can't change it; it isn't asked then.
-            elbowsSupported: !_chairHasArmrests || _elbowsSupported,
-            monitorNonAdjustable: !_monitorAdjustable,
-            neckTwistOver30: _neckTwistOver30,
-            monitorTooFar: _monitorTooFar,
-            screenGlare: _screenGlare,
-            noDocumentHolder: !_hasDocumentHolder,
-            phoneUsage: _phoneUsage,
-            phoneCradleNeckShoulder: _phoneCradleNeckShoulder,
-            noHandsFreeOption: !_hasHandsFreeOption,
-            monitorHeightDirection: _monitorHeightDirection,
-            mouseKeyboardDifferentSurfaces: _mouseKeyboardDifferentSurfaces,
-            mousePinchGrip: _mousePinchGrip,
-            mousePalmrest: _mousePalmrest,
-            mouseNonAdjustable: !_mouseAdjustable,
-            mouseTooFar: _mouseTooFar,
-            keyboardTooHigh: _keyboardTooHigh,
-            reachingOverhead: _reachingOverhead,
-            keyboardPlatformNonAdjustable: !_keyboardPlatformAdjustable,
-            deskDuration: _deskDuration,
-          );
+    frontPhotoAvailable: _frontPhotoAvailable,
+    // Only answered when there's no front photo; otherwise the camera
+    // measures these and the native scorer overrides them.
+    armrestTooWide:
+        _chairHasArmrests && !_frontPhotoAvailable && _armrestTooWide,
+    keyboardDeviation: !_frontPhotoAvailable && _wristDeviation,
+    chairHeightNonAdjustable: !_chairHeightAdjustable,
+    insufficientUnderDeskSpace: !_enoughUnderDeskSpace,
+    seatDepthFit: _seatDepthFit,
+    seatPanNonAdjustable: !_seatPanAdjustable,
+    chairHasArmrests: _chairHasArmrests,
+    armrestNonAdjustable: _chairHasArmrests && !_armrestAdjustable,
+    armrestHardDamaged: _chairHasArmrests && _armrestHardDamaged,
+    usesArmrests: _chairHasArmrests ? _usesArmrests : null,
+    backrestNonAdjustable: !_backrestAdjustable,
+    workSurfaceTooHigh: _workSurfaceTooHigh,
+    lumbarSupport: _lumbarSupport,
+    feetSupported: _feetSupported,
+    usableBackrest: _usableBackrest,
+    // Without armrests the armrest score is already 2, so this answer
+    // can't change it; it isn't asked then.
+    elbowsSupported: !_chairHasArmrests || _elbowsSupported,
+    monitorNonAdjustable: !_monitorAdjustable,
+    neckTwistOver30: _neckTwistOver30,
+    monitorTooFar: _monitorTooFar,
+    screenGlare: _screenGlare,
+    noDocumentHolder: !_hasDocumentHolder,
+    phoneUsage: _phoneUsage,
+    phoneCradleNeckShoulder: _phoneCradleNeckShoulder,
+    noHandsFreeOption: !_hasHandsFreeOption,
+    monitorHeightDirection: _monitorHeightDirection,
+    mouseKeyboardDifferentSurfaces: _mouseKeyboardDifferentSurfaces,
+    mousePinchGrip: _mousePinchGrip,
+    mousePalmrest: _mousePalmrest,
+    mouseNonAdjustable: !_mouseAdjustable,
+    mouseTooFar: _mouseTooFar,
+    keyboardTooHigh: _keyboardTooHigh,
+    reachingOverhead: _reachingOverhead,
+    keyboardPlatformNonAdjustable: !_keyboardPlatformAdjustable,
+    deskDuration: _deskDuration,
+  );
 
   void _continue() {
     if (_isReview) {
@@ -243,7 +245,9 @@ class _WorkstationQuestionnaireScreenState
             padding: EdgeInsets.only(top: 12.h, bottom: 96.h),
             children: [
               AppTopSection(
-                title: _isReview ? loc.workstationQuestions : loc.yourWorkstation,
+                title: _isReview
+                    ? loc.workstationQuestions
+                    : loc.yourWorkstation,
                 subtitle: _isReview
                     ? loc.workstationReviewSubtitle
                     : loc.workstationSubtitle,
@@ -252,21 +256,47 @@ class _WorkstationQuestionnaireScreenState
 
               if (!_isReview) ...[
                 _SectionHeader(loc.workstationQuestions),
-                _SegmentLabel(++q, loc.whoAnswersWorkstationQuestions),
-                _Segments<AssessmentMode>(
-                  segments: {
-                    AssessmentMode.employee: loc.illAnswerThem,
-                    AssessmentMode.ergonomist: loc.myErgonomistWillAnswer,
-                  },
-                  selected: _answeredBy,
-                  onChanged: (v) => setState(() => _answeredBy = v),
+                QuestionCard(
+                  number: ++q,
+                  label: loc.whoAnswersWorkstationQuestions,
+                  answer: SegmentedPills<AssessmentMode>(
+                    expand: true,
+                    segments: {
+                      AssessmentMode.employee: loc.illAnswerThem,
+                      AssessmentMode.ergonomist: loc.myErgonomistWillAnswer,
+                    },
+                    selected: _answeredBy,
+                    onChanged: (v) => setState(() => _answeredBy = v),
+                  ),
                 ),
                 if (_photosOnly)
-                  Padding(
-                    padding: EdgeInsets.only(left: _kNumberGutter, top: 10.h),
-                    child: Text(
-                      loc.photosOnlyExplanation,
-                      style: TextStyle(fontSize: 13.sp, color: AppColors.secondaryText),
+                  Container(
+                    margin: EdgeInsets.only(bottom: 10.h),
+                    padding: EdgeInsets.all(12.w),
+                    decoration: BoxDecoration(
+                      color: AppUi.selectedFill,
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.info_outline_rounded,
+                          size: 18.sp,
+                          color: AppColors.primaryColor,
+                        ),
+                        SizedBox(width: 8.w),
+                        Expanded(
+                          child: Text(
+                            loc.photosOnlyExplanation,
+                            style: TextStyle(
+                              fontSize: 13.sp,
+                              height: 1.4,
+                              color: AppColors.text,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 SizedBox(height: 8.h),
@@ -281,256 +311,267 @@ class _WorkstationQuestionnaireScreenState
               ],
 
               if (!_photosOnly) ...[
-              _SectionHeader(loc.asmSectionChair),
-              _BoolQuestion(
-                ++q,
-                loc.asmQuestionChairHeightAdjustable,
-                _chairHeightAdjustable,
-                (v) => setState(() => _chairHeightAdjustable = v),
-              ),
-              _BoolQuestion(
-                ++q,
-                loc.asmQuestionUnderDeskSpace,
-                _enoughUnderDeskSpace,
-                (v) => setState(() => _enoughUnderDeskSpace = v),
-              ),
-              _SegmentLabel(++q, loc.asmQuestionSeatPanDepth),
-              _Segments<SeatDepthFit>(
-                segments: {
-                  SeatDepthFit.ok: loc.asmSeatDepthOk,
-                  SeatDepthFit.tooLong: loc.asmSeatDepthTooLong,
-                  SeatDepthFit.tooShort: loc.asmSeatDepthTooShort,
-                },
-                selected: _seatDepthFit,
-                onChanged: (v) => setState(() => _seatDepthFit = v),
-              ),
-              _BoolQuestion(
-                ++q,
-                loc.asmQuestionSeatPanAdjustable,
-                _seatPanAdjustable,
-                (v) => setState(() => _seatPanAdjustable = v),
-              ),
-              _BoolQuestion(
-                ++q,
-                loc.chairHasArmrests,
-                _chairHasArmrests,
-                (v) => setState(() => _chairHasArmrests = v),
-              ),
-              if (_chairHasArmrests) ...[
+                _SectionHeader(loc.asmSectionChair),
                 _BoolQuestion(
                   ++q,
-                  loc.asmQuestionArmrestsAdjustable,
-                  _armrestAdjustable,
-                  (v) => setState(() => _armrestAdjustable = v),
+                  loc.asmQuestionChairHeightAdjustable,
+                  _chairHeightAdjustable,
+                  (v) => setState(() => _chairHeightAdjustable = v),
                 ),
                 _BoolQuestion(
                   ++q,
-                  loc.asmQuestionArmrestHardDamaged,
-                  _armrestHardDamaged,
-                  (v) => setState(() => _armrestHardDamaged = v),
+                  loc.asmQuestionUnderDeskSpace,
+                  _enoughUnderDeskSpace,
+                  (v) => setState(() => _enoughUnderDeskSpace = v),
                 ),
-                // Action/Equipment Report only — does not affect ROSA.
+                QuestionCard(
+                  number: ++q,
+                  label: loc.asmQuestionSeatPanDepth,
+                  answer: _Segments<SeatDepthFit>(
+                    segments: {
+                      SeatDepthFit.ok: loc.asmSeatDepthOk,
+                      SeatDepthFit.tooLong: loc.asmSeatDepthTooLong,
+                      SeatDepthFit.tooShort: loc.asmSeatDepthTooShort,
+                    },
+                    selected: _seatDepthFit,
+                    onChanged: (v) => setState(() => _seatDepthFit = v),
+                  ),
+                ),
                 _BoolQuestion(
                   ++q,
-                  loc.asmQuestionUsesArmrests,
-                  _usesArmrests,
-                  (v) => setState(() => _usesArmrests = v),
+                  loc.asmQuestionSeatPanAdjustable,
+                  _seatPanAdjustable,
+                  (v) => setState(() => _seatPanAdjustable = v),
                 ),
                 _BoolQuestion(
                   ++q,
-                  loc.asmQuestionElbowsSupported,
-                  _elbowsSupported,
-                  (v) => setState(() => _elbowsSupported = v),
+                  loc.chairHasArmrests,
+                  _chairHasArmrests,
+                  (v) => setState(() => _chairHasArmrests = v),
+                ),
+                if (_chairHasArmrests) ...[
+                  _BoolQuestion(
+                    ++q,
+                    loc.asmQuestionArmrestsAdjustable,
+                    _armrestAdjustable,
+                    (v) => setState(() => _armrestAdjustable = v),
+                  ),
+                  _BoolQuestion(
+                    ++q,
+                    loc.asmQuestionArmrestHardDamaged,
+                    _armrestHardDamaged,
+                    (v) => setState(() => _armrestHardDamaged = v),
+                  ),
+                  // Action/Equipment Report only — does not affect ROSA.
+                  _BoolQuestion(
+                    ++q,
+                    loc.asmQuestionUsesArmrests,
+                    _usesArmrests,
+                    (v) => setState(() => _usesArmrests = v),
+                  ),
+                  _BoolQuestion(
+                    ++q,
+                    loc.asmQuestionElbowsSupported,
+                    _elbowsSupported,
+                    (v) => setState(() => _elbowsSupported = v),
+                  ),
+                  if (!_frontPhotoAvailable)
+                    _BoolQuestion(
+                      ++q,
+                      loc.asmQuestionArmrestsTooWide,
+                      _armrestTooWide,
+                      (v) => setState(() => _armrestTooWide = v),
+                    ),
+                ],
+                _BoolQuestion(
+                  ++q,
+                  loc.asmQuestionBackrestAdjustable,
+                  _backrestAdjustable,
+                  (v) => setState(() => _backrestAdjustable = v),
+                ),
+                _BoolQuestion(
+                  ++q,
+                  loc.asmQuestionUsableBackrest,
+                  _usableBackrest,
+                  (v) => setState(() => _usableBackrest = v),
+                ),
+                _BoolQuestion(
+                  ++q,
+                  loc.asmQuestionLumbarSupport,
+                  _lumbarSupport,
+                  (v) => setState(() => _lumbarSupport = v),
+                ),
+                _BoolQuestion(
+                  ++q,
+                  loc.asmQuestionFeetSupported,
+                  _feetSupported,
+                  (v) => setState(() => _feetSupported = v),
+                ),
+                _BoolQuestion(
+                  ++q,
+                  loc.asmQuestionWorkSurfaceTooHigh,
+                  _workSurfaceTooHigh,
+                  (v) => setState(() => _workSurfaceTooHigh = v),
+                ),
+
+                _SectionHeader(loc.asmSectionMonitorPhone),
+                _BoolQuestion(
+                  ++q,
+                  loc.asmQuestionMonitorAdjustable,
+                  _monitorAdjustable,
+                  (v) => setState(() => _monitorAdjustable = v),
+                ),
+                QuestionCard(
+                  number: ++q,
+                  label: loc.asmQuestionMonitorTopVsEyeLevel,
+                  answer: _Segments<MonitorHeightDirection>(
+                    segments: {
+                      MonitorHeightDirection.below: loc.asmMonitorBelow,
+                      MonitorHeightDirection.atEyeLevel:
+                          loc.asmMonitorAtEyeLevel,
+                      MonitorHeightDirection.above: loc.asmMonitorAbove,
+                    },
+                    selected: _monitorHeightDirection,
+                    onChanged: (v) =>
+                        setState(() => _monitorHeightDirection = v),
+                  ),
+                ),
+                _BoolQuestion(
+                  ++q,
+                  loc.asmQuestionNeckTurn,
+                  _neckTwistOver30,
+                  (v) => setState(() => _neckTwistOver30 = v),
+                ),
+                _BoolQuestion(
+                  ++q,
+                  loc.asmQuestionMonitorTooFar,
+                  _monitorTooFar,
+                  (v) => setState(() => _monitorTooFar = v),
+                ),
+                _BoolQuestion(
+                  ++q,
+                  loc.asmQuestionScreenGlare,
+                  _screenGlare,
+                  (v) => setState(() => _screenGlare = v),
+                ),
+                _BoolQuestion(
+                  ++q,
+                  loc.asmQuestionDocumentHolder,
+                  _hasDocumentHolder,
+                  (v) => setState(() => _hasDocumentHolder = v),
+                ),
+                QuestionCard(
+                  number: ++q,
+                  label: loc.asmQuestionDeskPhoneUsage,
+                  answer: _Segments<PhoneUsage>(
+                    segments: {
+                      PhoneUsage.none: loc.asmPhoneDontUse,
+                      PhoneUsage.headsetOrOneHand: loc.asmPhoneHeadsetOneHand,
+                      PhoneUsage.reachFar: loc.asmPhoneReachFar,
+                    },
+                    selected: _phoneUsage,
+                    onChanged: (v) => setState(() => _phoneUsage = v),
+                  ),
+                ),
+                if (_phoneUsage != PhoneUsage.none) ...[
+                  _BoolQuestion(
+                    ++q,
+                    loc.asmQuestionPhoneCradle,
+                    _phoneCradleNeckShoulder,
+                    (v) => setState(() => _phoneCradleNeckShoulder = v),
+                  ),
+                  _BoolQuestion(
+                    ++q,
+                    loc.asmQuestionHandsFreeOption,
+                    _hasHandsFreeOption,
+                    (v) => setState(() => _hasHandsFreeOption = v),
+                  ),
+                ],
+                // Supplemental — informational only, never affects ROSA scoring.
+                _BoolQuestion(
+                  ++q,
+                  loc.asmQuestionPhoneCradleSupplemental,
+                  _phoneCradleSupplemental,
+                  (v) => setState(() => _phoneCradleSupplemental = v),
+                ),
+                _BoolQuestion(
+                  ++q,
+                  loc.asmQuestionHandsFreeSupplemental,
+                  _handsFreeAvailableSupplemental,
+                  (v) => setState(() => _handsFreeAvailableSupplemental = v),
+                ),
+
+                _SectionHeader(loc.asmSectionMouseKeyboard),
+                _BoolQuestion(
+                  ++q,
+                  loc.asmQuestionMouseKeyboardDifferentSurfaces,
+                  _mouseKeyboardDifferentSurfaces,
+                  (v) => setState(() => _mouseKeyboardDifferentSurfaces = v),
+                ),
+                _BoolQuestion(
+                  ++q,
+                  loc.asmQuestionMousePinchGrip,
+                  _mousePinchGrip,
+                  (v) => setState(() => _mousePinchGrip = v),
+                ),
+                _BoolQuestion(
+                  ++q,
+                  loc.asmQuestionMousePalmRest,
+                  _mousePalmrest,
+                  (v) => setState(() => _mousePalmrest = v),
+                ),
+                _BoolQuestion(
+                  ++q,
+                  loc.asmQuestionMouseAdjustable,
+                  _mouseAdjustable,
+                  (v) => setState(() => _mouseAdjustable = v),
+                ),
+                _BoolQuestion(
+                  ++q,
+                  loc.asmQuestionMouseTooFar,
+                  _mouseTooFar,
+                  (v) => setState(() => _mouseTooFar = v),
                 ),
                 if (!_frontPhotoAvailable)
                   _BoolQuestion(
                     ++q,
-                    loc.asmQuestionArmrestsTooWide,
-                    _armrestTooWide,
-                    (v) => setState(() => _armrestTooWide = v),
+                    loc.asmQuestionWristDeviation,
+                    _wristDeviation,
+                    (v) => setState(() => _wristDeviation = v),
                   ),
-              ],
-              _BoolQuestion(
-                ++q,
-                loc.asmQuestionBackrestAdjustable,
-                _backrestAdjustable,
-                (v) => setState(() => _backrestAdjustable = v),
-              ),
-              _BoolQuestion(
-                ++q,
-                loc.asmQuestionUsableBackrest,
-                _usableBackrest,
-                (v) => setState(() => _usableBackrest = v),
-              ),
-              _BoolQuestion(
-                ++q,
-                loc.asmQuestionLumbarSupport,
-                _lumbarSupport,
-                (v) => setState(() => _lumbarSupport = v),
-              ),
-              _BoolQuestion(
-                ++q,
-                loc.asmQuestionFeetSupported,
-                _feetSupported,
-                (v) => setState(() => _feetSupported = v),
-              ),
-              _BoolQuestion(
-                ++q,
-                loc.asmQuestionWorkSurfaceTooHigh,
-                _workSurfaceTooHigh,
-                (v) => setState(() => _workSurfaceTooHigh = v),
-              ),
-
-              _SectionHeader(loc.asmSectionMonitorPhone),
-              _BoolQuestion(
-                ++q,
-                loc.asmQuestionMonitorAdjustable,
-                _monitorAdjustable,
-                (v) => setState(() => _monitorAdjustable = v),
-              ),
-              _SegmentLabel(++q, loc.asmQuestionMonitorTopVsEyeLevel),
-              _Segments<MonitorHeightDirection>(
-                segments: {
-                  MonitorHeightDirection.below: loc.asmMonitorBelow,
-                  MonitorHeightDirection.atEyeLevel: loc.asmMonitorAtEyeLevel,
-                  MonitorHeightDirection.above: loc.asmMonitorAbove,
-                },
-                selected: _monitorHeightDirection,
-                onChanged: (v) => setState(() => _monitorHeightDirection = v),
-              ),
-              _BoolQuestion(
-                ++q,
-                loc.asmQuestionNeckTurn,
-                _neckTwistOver30,
-                (v) => setState(() => _neckTwistOver30 = v),
-              ),
-              _BoolQuestion(
-                ++q,
-                loc.asmQuestionMonitorTooFar,
-                _monitorTooFar,
-                (v) => setState(() => _monitorTooFar = v),
-              ),
-              _BoolQuestion(
-                ++q,
-                loc.asmQuestionScreenGlare,
-                _screenGlare,
-                (v) => setState(() => _screenGlare = v),
-              ),
-              _BoolQuestion(
-                ++q,
-                loc.asmQuestionDocumentHolder,
-                _hasDocumentHolder,
-                (v) => setState(() => _hasDocumentHolder = v),
-              ),
-              _SegmentLabel(++q, loc.asmQuestionDeskPhoneUsage),
-              _Segments<PhoneUsage>(
-                segments: {
-                  PhoneUsage.none: loc.asmPhoneDontUse,
-                  PhoneUsage.headsetOrOneHand: loc.asmPhoneHeadsetOneHand,
-                  PhoneUsage.reachFar: loc.asmPhoneReachFar,
-                },
-                selected: _phoneUsage,
-                onChanged: (v) => setState(() => _phoneUsage = v),
-              ),
-              if (_phoneUsage != PhoneUsage.none) ...[
                 _BoolQuestion(
                   ++q,
-                  loc.asmQuestionPhoneCradle,
-                  _phoneCradleNeckShoulder,
-                  (v) => setState(() => _phoneCradleNeckShoulder = v),
+                  loc.asmQuestionKeyboardTooHigh,
+                  _keyboardTooHigh,
+                  (v) => setState(() => _keyboardTooHigh = v),
                 ),
                 _BoolQuestion(
                   ++q,
-                  loc.asmQuestionHandsFreeOption,
-                  _hasHandsFreeOption,
-                  (v) => setState(() => _hasHandsFreeOption = v),
+                  loc.asmQuestionReachingOverhead,
+                  _reachingOverhead,
+                  (v) => setState(() => _reachingOverhead = v),
                 ),
-              ],
-              // Supplemental — informational only, never affects ROSA scoring.
-              _BoolQuestion(
-                ++q,
-                loc.asmQuestionPhoneCradleSupplemental,
-                _phoneCradleSupplemental,
-                (v) => setState(() => _phoneCradleSupplemental = v),
-              ),
-              _BoolQuestion(
-                ++q,
-                loc.asmQuestionHandsFreeSupplemental,
-                _handsFreeAvailableSupplemental,
-                (v) => setState(() => _handsFreeAvailableSupplemental = v),
-              ),
-
-              _SectionHeader(loc.asmSectionMouseKeyboard),
-              _BoolQuestion(
-                ++q,
-                loc.asmQuestionMouseKeyboardDifferentSurfaces,
-                _mouseKeyboardDifferentSurfaces,
-                (v) => setState(() => _mouseKeyboardDifferentSurfaces = v),
-              ),
-              _BoolQuestion(
-                ++q,
-                loc.asmQuestionMousePinchGrip,
-                _mousePinchGrip,
-                (v) => setState(() => _mousePinchGrip = v),
-              ),
-              _BoolQuestion(
-                ++q,
-                loc.asmQuestionMousePalmRest,
-                _mousePalmrest,
-                (v) => setState(() => _mousePalmrest = v),
-              ),
-              _BoolQuestion(
-                ++q,
-                loc.asmQuestionMouseAdjustable,
-                _mouseAdjustable,
-                (v) => setState(() => _mouseAdjustable = v),
-              ),
-              _BoolQuestion(
-                ++q,
-                loc.asmQuestionMouseTooFar,
-                _mouseTooFar,
-                (v) => setState(() => _mouseTooFar = v),
-              ),
-              if (!_frontPhotoAvailable)
                 _BoolQuestion(
                   ++q,
-                  loc.asmQuestionWristDeviation,
-                  _wristDeviation,
-                  (v) => setState(() => _wristDeviation = v),
+                  loc.asmQuestionKeyboardPlatformAdjustable,
+                  _keyboardPlatformAdjustable,
+                  (v) => setState(() => _keyboardPlatformAdjustable = v),
                 ),
-              _BoolQuestion(
-                ++q,
-                loc.asmQuestionKeyboardTooHigh,
-                _keyboardTooHigh,
-                (v) => setState(() => _keyboardTooHigh = v),
-              ),
-              _BoolQuestion(
-                ++q,
-                loc.asmQuestionReachingOverhead,
-                _reachingOverhead,
-                (v) => setState(() => _reachingOverhead = v),
-              ),
-              _BoolQuestion(
-                ++q,
-                loc.asmQuestionKeyboardPlatformAdjustable,
-                _keyboardPlatformAdjustable,
-                (v) => setState(() => _keyboardPlatformAdjustable = v),
-              ),
 
-              _SectionHeader(loc.asmSectionDailyDuration),
-              _SegmentLabel(
-                ++q,
-                loc.asmQuestionContinuousDeskTime,
-              ),
-              _Segments<DeskDuration>(
-                segments: {
-                  DeskDuration.short: loc.asmDeskDurationUnder30Min,
-                  DeskDuration.medium: loc.asmDeskDuration30To60Min,
-                  DeskDuration.long: loc.asmDeskDurationOver1Hour,
-                },
-                selected: _deskDuration,
-                onChanged: (v) => setState(() => _deskDuration = v),
-              ),
+                _SectionHeader(loc.asmSectionDailyDuration),
+                QuestionCard(
+                  number: ++q,
+                  label: loc.asmQuestionContinuousDeskTime,
+                  answer: _Segments<DeskDuration>(
+                    segments: {
+                      DeskDuration.short: loc.asmDeskDurationUnder30Min,
+                      DeskDuration.medium: loc.asmDeskDuration30To60Min,
+                      DeskDuration.long: loc.asmDeskDurationOver1Hour,
+                    },
+                    selected: _deskDuration,
+                    onChanged: (v) => setState(() => _deskDuration = v),
+                  ),
+                ),
               ],
             ],
           ),
@@ -556,10 +597,6 @@ class _WorkstationQuestionnaireScreenState
   }
 }
 
-/// Width of the leading question-number gutter, shared by the prompt rows and
-/// the answer chips below them so both align.
-final double _kNumberGutter = 30.w;
-
 class _SectionHeader extends StatelessWidget {
   final String title;
   const _SectionHeader(this.title);
@@ -567,63 +604,16 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(top: 20.h, bottom: 4.h),
+      padding: EdgeInsets.only(top: 18.h, bottom: 10.h, left: 2.w),
       child: Text(
-        title,
+        title.toUpperCase(),
         style: TextStyle(
-          fontSize: 16.sp,
+          fontSize: 12.sp,
           fontWeight: FontWeight.w700,
+          letterSpacing: 0.8,
           color: AppColors.primaryColor,
         ),
       ),
-    );
-  }
-}
-
-class _SegmentLabel extends StatelessWidget {
-  final int number;
-  final String text;
-  const _SegmentLabel(this.number, this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(top: 12.h, bottom: 8.h),
-      child: _NumberedLabel(number: number, label: text),
-    );
-  }
-}
-
-/// Question number in a fixed-width gutter with the prompt beside it, so a
-/// wrapped prompt hangs under its own first line rather than under the digit.
-class _NumberedLabel extends StatelessWidget {
-  final int number;
-  final String label;
-  const _NumberedLabel({required this.number, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: _kNumberGutter,
-          child: Text(
-            '$number.',
-            style: TextStyle(
-              fontSize: 14.sp,
-              fontWeight: FontWeight.w600,
-              color: AppColors.text,
-            ),
-          ),
-        ),
-        Expanded(
-          child: Text(
-            label,
-            style: TextStyle(fontSize: 14.sp, color: AppColors.text),
-          ),
-        ),
-      ],
     );
   }
 }
@@ -640,31 +630,14 @@ class _BoolQuestion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
-    return Padding(
-      padding: EdgeInsets.only(bottom: 18.h),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _NumberedLabel(number: number, label: label),
-          SizedBox(height: 10.h),
-          Padding(
-            padding: EdgeInsets.only(left: _kNumberGutter),
-            child: Wrap(
-              spacing: 8.w,
-              runSpacing: 8.w,
-              children: [
-                GestureDetector(
-                  onTap: () => onChanged(true),
-                  child: SelectionChip(title: loc.yes, selected: value),
-                ),
-                GestureDetector(
-                  onTap: () => onChanged(false),
-                  child: SelectionChip(title: loc.asmNo, selected: !value),
-                ),
-              ],
-            ),
-          ),
-        ],
+    return QuestionCard(
+      number: number,
+      label: label,
+      answer: YesNoPills(
+        value: value,
+        onChanged: onChanged,
+        yes: loc.yes,
+        no: loc.asmNo,
       ),
     );
   }
@@ -682,41 +655,15 @@ class _Segments<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(left: _kNumberGutter),
-      child: Wrap(
-        spacing: 8.w,
-        runSpacing: 8.w,
-        children: segments.entries.map((e) {
-          final isSelected = e.key == selected;
-          return GestureDetector(
-            onTap: () => onChanged(e.key),
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 9.h),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? AppColors.primaryColor.withValues(alpha: 0.12)
-                    : AppColors.onBoardingSurface,
-                borderRadius: BorderRadius.circular(20.r),
-                border: Border.all(
-                  color: isSelected
-                      ? AppColors.primaryColor
-                      : AppColors.blackDeemed,
-                  width: 2,
-                ),
-              ),
-              child: Text(
-                e.value,
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  color: isSelected ? AppColors.primaryColor : AppColors.text,
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                ),
-              ),
-            ),
-          );
-        }).toList(),
-      ),
+    return Wrap(
+      spacing: 8.w,
+      runSpacing: 8.w,
+      children: segments.entries.map((e) {
+        return GestureDetector(
+          onTap: () => onChanged(e.key),
+          child: SelectionChip(title: e.value, selected: e.key == selected),
+        );
+      }).toList(),
     );
   }
 }

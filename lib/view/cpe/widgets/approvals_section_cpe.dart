@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:posture_detector_app/constants/colors.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:posture_detector_app/l10n/app_localizations.dart';
 import 'package:posture_detector_app/provider/cpe_assessment.dart';
@@ -7,7 +8,11 @@ import 'package:posture_detector_app/view/cpe/widgets/assessment_helpers.dart';
 class ApprovalsSectionCPE extends StatelessWidget {
   final CpeAssessmentState state;
   final CpeAssessmentNotifier notifier;
-  const ApprovalsSectionCPE({super.key, required this.state, required this.notifier});
+  const ApprovalsSectionCPE({
+    super.key,
+    required this.state,
+    required this.notifier,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -36,12 +41,12 @@ class ApprovalsSectionCPE extends StatelessWidget {
                       height: 22.w,
                       decoration: BoxDecoration(
                         color: item.isChecked
-                            ? const Color(0xFF2563EB)
+                            ? AppColors.primaryColor
                             : Colors.white,
                         borderRadius: BorderRadius.circular(5.r),
                         border: Border.all(
                           color: item.isChecked
-                              ? const Color(0xFF2563EB)
+                              ? AppColors.primaryColor
                               : const Color(0xFFCCCCCC),
                           width: 1.5,
                         ),

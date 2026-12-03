@@ -51,7 +51,12 @@ class AppTopSection extends StatelessWidget {
           alignment: Alignment.center,
           child: Text(
             title,
-            style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              fontSize: 20.sp,
+              fontWeight: FontWeight.w700,
+              color: AppColors.text,
+              letterSpacing: -0.2,
+            ),
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -63,7 +68,8 @@ class AppTopSection extends StatelessWidget {
           style: TextStyle(
             fontSize: 14.sp,
             fontWeight: FontWeight.w400,
-            color: AppColors.text.withValues(alpha: 0.7),
+            height: 1.4,
+            color: AppColors.text.withValues(alpha: 0.6),
           ),
           textAlign: TextAlign.center,
         ),

@@ -24,14 +24,25 @@ class HomeTopSection extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              loc.mdlHiName(name),
-              style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
-            ),
-            // EN: "Welcome Home"
+            // EN: "Welcome to Postura"
             Text(
               loc.welcomeToPostura,
-              style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w400),
+              style: TextStyle(
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w500,
+                color: AppColors.secondaryText,
+              ),
+            ),
+            SizedBox(height: 2.h),
+            // First name only: "Hi Emma 👋" reads friendlier than the full name.
+            Text(
+              loc.mdlHiName(name.trim().split(RegExp(r'\s+')).first),
+              style: TextStyle(
+                fontSize: 22.sp,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.3,
+                color: AppColors.text,
+              ),
             ),
           ],
         ),
@@ -39,10 +50,7 @@ class HomeTopSection extends StatelessWidget {
         Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24.r),
-            color: Colors.grey[200],
-            border: Border.all(
-              color: AppColors.secondaryText.withValues(alpha: 0.15),
-            ),
+            color: const Color(0xFFEAF3FD),
           ),
           width: 48.w,
           height: 48.w,

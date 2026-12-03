@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:posture_detector_app/l10n/app_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:posture_detector_app/constants/colors.dart';
-import 'package:posture_detector_app/gen/assets.gen.dart';
+import 'package:posture_detector_app/common/widgets/ui_kit.dart';
 import 'package:posture_detector_app/provider/cpe_home.dart';
 import 'package:posture_detector_app/utils/date_helper.dart';
 import 'package:posture_detector_app/view/cpe/widgets/review_flags_section_cpe.dart';
@@ -37,219 +37,246 @@ class PatientComplianceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     final status = statusFromReview(scan.reviewStatus);
+    final details = [
+      scan.employeeId,
+      scan.deskLocation,
+    ].where((e) => e.trim().isNotEmpty).join('  ·  ');
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(
-          color: AppColors.secondaryText.withValues(alpha: 0.15),
-        ),
-      ),
+      padding: EdgeInsets.all(14.w),
+      decoration: AppUi.card(radius: 16.r),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          _Initials(name: scan.employeeName),
+          SizedBox(width: 12.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   scan.employeeName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 17.sp,
-                    fontWeight: FontWeight.w800,
-                    color: const Color(0xFF1A1A2E),
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.text,
                   ),
                 ),
-                SizedBox(height: 5.h),
-                _InfoRow(
-                  icon: Assets.icons.auth.employeeId.svg(
-                    width: 16.w,
-                    height: 16.w,
-                    colorFilter: const ColorFilter.mode(
-                      Color(0xFF0078B5),
-                      BlendMode.srcIn,
+                if (details.isNotEmpty) ...[
+                  SizedBox(height: 3.h),
+                  Text(
+                    details,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      color: AppColors.secondaryText,
                     ),
                   ),
-                  label: scan.employeeId,
-                ),
-                SizedBox(height: 5.h),
-                _InfoRow(
-                  icon: Assets.icons.workplace.desk.svg(
-                    width: 16.w,
-                    height: 16.w,
-                    colorFilter: const ColorFilter.mode(
-                      Color(0xFF0078B5),
-                      BlendMode.srcIn,
-                    ),
-                  ),
-                  label: scan.deskLocation,
-                ),
+                ],
                 // When the employee took the assessment, in the phone's time.
                 if (scan.createdAt.isNotEmpty) ...[
-                  SizedBox(height: 5.h),
-                  _InfoRow(
-                    icon: Icon(
-                      Icons.schedule,
-                      size: 16.w,
-                      color: const Color(0xFF0078B5),
-                    ),
-                    label: prettyDateTime(scan.createdAt),
+                  SizedBox(height: 3.h),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.schedule_rounded,
+                        size: 13.sp,
+                        color: AppColors.secondaryText,
+                      ),
+                      SizedBox(width: 4.w),
+                      Flexible(
+                        child: Text(
+                          prettyDateTime(scan.createdAt),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            color: AppColors.secondaryText,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
-                // Photo readings the server asks the ergonomist to check.
-                if (scan.reviewFlagCount > 0) ...[
-                  SizedBox(height: 8.h),
-                  ReviewFlagBadge(count: scan.reviewFlagCount),
-                ],
+                SizedBox(height: 10.h),
+                Wrap(
+                  spacing: 6.w,
+                  runSpacing: 6.h,
+                  children: [
+                    if (scan.awaitingErgonomist)
+                      _Chip(
+                        label: loc.needsYourAnswers,
+                        color: AppColors.primaryColor,
+                        icon: Icons.edit_note_rounded,
+                      )
+                    else
+                      _StatusChip(status: status),
+                    // Photo readings the server asks the ergonomist to check.
+                    if (scan.reviewFlagCount > 0)
+                      ReviewFlagBadge(count: scan.reviewFlagCount),
+                  ],
+                ),
               ],
             ),
           ),
+          SizedBox(width: 8.w),
           // A photos-only scan has no score until the ergonomist answers.
-          if (scan.awaitingErgonomist)
-            SizedBox(
-              width: 84.w,
-              child: Column(
-                children: [
-                  Icon(
-                    Icons.assignment_outlined,
-                    size: 26.sp,
-                    color: AppColors.primaryColor,
-                  ),
-                  SizedBox(height: 4.h),
-                  Text(
-                    AppLocalizations.of(context)!.needsYourAnswers,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 11.sp,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primaryColor,
-                    ),
-                  ),
-                ],
-              ),
-            )
-          else
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              RichText(
-                text: TextSpan(
-                  children: [
-                    TextSpan(
-                      text: scan.rosaFinal?.toString() ?? '–',
-                      style: TextStyle(
-                        fontSize: 28.sp,
-                        fontWeight: FontWeight.w700,
-                        color: scan.rosaFinal == null
-                            ? const Color(0xFF6B6B6B)
-                            : _rosaScoreColor(scan.rosaFinal!),
-                        height: 1,
-                      ),
-                    ),
-                    TextSpan(
-                      text: ' /10',
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w500,
-                        color: const Color(0xFF6B6B6B),
-                        height: 1,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 2.h),
-              Text(
-                AppLocalizations.of(context)!.rvwRosaScoreCaps,
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xFF4A4A4A),
-                  letterSpacing: 1,
-                ),
-              ),
-            ],
-          ),
-          SizedBox(width: 30.w),
-          _StatusIcon(status: status),
+          _ScoreBlock(score: scan.awaitingErgonomist ? null : scan.rosaFinal),
         ],
       ),
     );
   }
 }
 
-class _InfoRow extends StatelessWidget {
-  final Widget icon;
-  final String label;
-
-  const _InfoRow({required this.icon, required this.label});
+class _Initials extends StatelessWidget {
+  final String name;
+  const _Initials({required this.name});
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        icon,
-        SizedBox(width: 6.w),
-        Flexible(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 12.sp,
-              color: const Color(0xFF4A4F65),
-              fontWeight: FontWeight.w400,
-            ),
-          ),
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
+    final initials = parts.isEmpty
+        ? '?'
+        : (parts.first[0] + (parts.length > 1 ? parts.last[0] : ''))
+              .toUpperCase();
+    return Container(
+      width: 42.w,
+      height: 42.w,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        color: AppUi.selectedFill,
+        shape: BoxShape.circle,
+      ),
+      child: Text(
+        initials,
+        style: TextStyle(
+          fontSize: 15.sp,
+          fontWeight: FontWeight.w700,
+          color: AppColors.primaryColor,
         ),
-      ],
+      ),
     );
   }
 }
 
-class _StatusIcon extends StatelessWidget {
-  final ComplianceStatus status;
-
-  const _StatusIcon({required this.status});
+class _ScoreBlock extends StatelessWidget {
+  final int? score;
+  const _ScoreBlock({required this.score});
 
   @override
   Widget build(BuildContext context) {
-    late SvgGenImage svgAsset;
-    late Color bgColor;
+    final color = score == null
+        ? AppColors.secondaryText
+        : _rosaScoreColor(score!);
+    return Container(
+      width: 58.w,
+      padding: EdgeInsets.symmetric(vertical: 8.h),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12.r),
+      ),
+      child: Column(
+        children: [
+          Text(
+            score?.toString() ?? '–',
+            style: TextStyle(
+              fontSize: 24.sp,
+              height: 1.0,
+              fontWeight: FontWeight.w800,
+              color: score == null
+                  ? AppColors.secondaryText
+                  : darken(color, 0.06),
+            ),
+          ),
+          SizedBox(height: 3.h),
+          Text(
+            'ROSA',
+            style: TextStyle(
+              fontSize: 10.sp,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.8,
+              color: AppColors.secondaryText,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
+class _StatusChip extends StatelessWidget {
+  final ComplianceStatus status;
+  const _StatusChip({required this.status});
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     switch (status) {
       case ComplianceStatus.excellent:
-        svgAsset = Assets.icons.status.approved;
-        bgColor = const Color(0xFFF6FFF0);
-        break;
+        return _Chip(
+          label: loc.approved,
+          color: AppColors.green,
+          icon: Icons.check_circle_rounded,
+        );
       case ComplianceStatus.good:
-        svgAsset = Assets.icons.status.pending;
-        bgColor = const Color(0xFFEDEDED);
-        break;
+        return _Chip(
+          label: loc.pending,
+          color: const Color(0xFF5B6B82),
+          icon: Icons.schedule_rounded,
+        );
       case ComplianceStatus.moderate:
-        svgAsset = Assets.icons.status.followupRequired;
-        bgColor = const Color(0xFFDDF6FF);
-        break;
+        return _Chip(
+          label: loc.rvwFollowUpRequired,
+          color: AppColors.primaryColor,
+          icon: Icons.event_repeat_rounded,
+        );
       case ComplianceStatus.low:
-        svgAsset = Assets.icons.status.needChanges;
-        bgColor = const Color(0xFFFFF5D8);
-        break;
+        return _Chip(
+          label: loc.rvwNeedChanges,
+          color: const Color(0xFFD97706),
+          icon: Icons.build_circle_rounded,
+        );
     }
+  }
+}
 
+class _Chip extends StatelessWidget {
+  final String label;
+  final Color color;
+  final IconData icon;
+  const _Chip({required this.label, required this.color, required this.icon});
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
-      width: 40.w,
-      height: 40.w,
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
       decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(10.r),
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(20.r),
       ),
-      child: Padding(
-        padding: EdgeInsets.all(9.w),
-        child: svgAsset.svg(fit: BoxFit.contain),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13.sp, color: color),
+          SizedBox(width: 4.w),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11.sp,
+              fontWeight: FontWeight.w600,
+              color: darken(color, 0.04),
+            ),
+          ),
+        ],
       ),
     );
   }

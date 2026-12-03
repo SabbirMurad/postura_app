@@ -1,7 +1,7 @@
+import 'package:posture_detector_app/common/widgets/rosa_score_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:posture_detector_app/common/widgets/recovery_outlook_banner.dart';
 import 'package:posture_detector_app/common/widgets/rosa_sub_score.dart';
@@ -237,66 +237,18 @@ class CPEAssessmentScreen extends ConsumerWidget {
         ),
       ),
       SizedBox(height: 12.h),
-      Container(
-        width: double.infinity,
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-        decoration: BoxDecoration(
-          color: scoreColor.withValues(alpha: 0.06),
-          borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(color: scoreColor.withValues(alpha: 0.3)),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                SvgPicture.asset(
-                  'assets/icons/rosa/final_rosa.svg',
-                  width: 40.w,
-                  height: 40.w,
-                ),
-                SizedBox(height: 6.w),
-                Text(
-                  '${score.finalScore} / 10',
-                  style: TextStyle(
-                    fontSize: 28.sp,
-                    fontWeight: FontWeight.w700,
-                    color: scoreColor,
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(width: 16.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _finalLabel(score.finalScore, loc),
-                    style: TextStyle(
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w600,
-                      color: scoreColor,
-                    ),
-                  ),
-                  SizedBox(height: 4.h),
-                  Text(
-                    _actionLevel(score.finalScore, loc),
-                    style: TextStyle(
-                      fontSize: 11.sp,
-                      color: AppColors.secondaryText,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+      RosaScoreCard(
+        score: score.finalScore,
+        color: scoreColor,
+        label: _finalLabel(score.finalScore, loc),
+        actionLevel: _actionLevel(score.finalScore, loc),
       ),
       if (state.rosaRevision != null) ...[
         SizedBox(height: 12.h),
-        RosaScoreComparison(original: state.rosaScore, revision: state.rosaRevision!),
+        RosaScoreComparison(
+          original: state.rosaScore,
+          revision: state.rosaRevision!,
+        ),
       ],
     ];
   }
@@ -381,7 +333,8 @@ class CPEAssessmentScreen extends ConsumerWidget {
                     PhotoSectionCPE(state: state),
                     // Photos-only: the ergonomist answers the checklist.
                     // Employee-answered: they may update the answers once.
-                    if (state.awaitingErgonomist || state.answeredByEmployee) ...[
+                    if (state.awaitingErgonomist ||
+                        state.answeredByEmployee) ...[
                       SizedBox(height: 20.h),
                       WorkstationSectionCPE(state: state, notifier: notifier),
                     ],
