@@ -298,8 +298,10 @@ class AuthorNotifier extends _$AuthorNotifier {
 
   /// Enterprise SSO sign-in via Okta (OIDC). Discovers the company's Okta config
   /// by [companyCode], runs the OIDC flow, then exchanges the ID token with the
-  /// backend. Returns true (onboarded), false (not onboarded), or null (error).
-  Future<bool?> signInWithOkta({required String companyCode}) async {
+  /// backend. The backend decides the role from the person's Okta groups, so
+  /// the result says which one they got (EMPLOYEE or ERGONOMIST) and whether
+  /// they have onboarded. Null on error or cancel.
+  Future<({String role, bool onboarded})?> signInWithOkta({required String companyCode}) async {
     // 1. Discover the company's Okta org.
     final cfg = await CustomHttp.post(
       endpoint: 'auth/okta-config',
@@ -338,9 +340,13 @@ class AuthorNotifier extends _$AuthorNotifier {
     AppHelper.instance.setUserId(response.data['user']['uuid']);
     AppHelper.instance.setAuthRole(response.data['user']['role']);
 
+    final role = (response.data['user']['role'] as String?) ?? UserType.EMPLOYEE.name;
     final hasOnboarded = response.data['user']['has_onboarded'] == true;
     await AppHelper.instance.setIsonBoarding(hasOnboarded);
-    return hasOnboarded;
+    if (role != UserType.EMPLOYEE.name) {
+      await refreshProfile();
+    }
+    return (role: role, onboarded: hasOnboarded);
   }
 
   Future<void> resendOtp() async {

@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:posture_detector_app/common/widgets/back_button.dart';
 import 'package:posture_detector_app/common/widgets/custom_text_field.dart';
-import 'package:posture_detector_app/common/widgets/custom_toast.dart';
 import 'package:posture_detector_app/common/widgets/primary_button.dart';
 import 'package:posture_detector_app/constants/colors.dart';
 import 'package:posture_detector_app/gen/assets.gen.dart';
@@ -65,12 +64,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _submitWithOkta() async {
-    // SSO provisions company employees only.
-    if (_userType != UserType.EMPLOYEE) {
-      showCustomToast(text: AppLocalizations.of(context)!.genSsoForEmployeesOnly);
-      return;
-    }
-
+    // The role comes from the person's Okta groups, not from the dropdown:
+    // the same button signs in employees and ergonomists (CPEs).
     final companyCode = await _promptCompanyCode();
     if (companyCode == null || companyCode.trim().isEmpty) return;
 
@@ -83,8 +78,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     await _saveFcmToken();
 
     setState(() => _loadingAuth0 = false);
+    if (res == null) return;
 
-    if (res == true) {
+    if (res.role == UserType.ERGONOMIST.name) {
+      if (mounted) context.go(AppRoute.bottomNavCpe);
+    } else if (res.onboarded) {
       setState(() => _loadingAuth0 = true);
       await Future.wait([
         ref.read(reportNotifierProvider.notifier).fetchMyReports(),
@@ -92,7 +90,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ]);
       setState(() => _loadingAuth0 = false);
       if (mounted) context.go(AppRoute.bottomNavBusiness);
-    } else if (res == false) {
+    } else {
       if (mounted) context.go(AppRoute.employeeSelectBodyRegion);
     }
   }
