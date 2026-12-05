@@ -600,7 +600,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get commentLabel => 'Comentario';
 
   @override
-  String get commentHint => 'ej. esto se ve bien.';
+  String get commentHint => 'Añade una nota para el expediente del empleado (opcional)';
 
   @override
   String get submitReview => 'Enviar revisión';
@@ -2789,4 +2789,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsGroupAbout => 'Información';
+
+  @override
+  String get elearningNotStarted => 'Sin empezar';
 }

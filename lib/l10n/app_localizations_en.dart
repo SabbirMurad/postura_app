@@ -159,7 +159,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bodyRegionTitle => 'Select body region(s) with discomfort';
 
   @override
-  String get bodyRegionSubtitle => 'Select where do you feel discomfort';
+  String get bodyRegionSubtitle => 'Tap every area where you feel discomfort';
 
   @override
   String get neck => 'Neck';
@@ -600,7 +600,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commentLabel => 'Comment';
 
   @override
-  String get commentHint => 'e.g. this looks good I guess.';
+  String get commentHint => 'Add a note for the employee\'s record (optional)';
 
   @override
   String get submitReview => 'Submit Review';
@@ -2789,4 +2789,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsGroupAbout => 'About';
+
+  @override
+  String get elearningNotStarted => 'Not started';
 }

@@ -402,7 +402,7 @@ abstract class AppLocalizations {
   /// No description provided for @bodyRegionSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Select where do you feel discomfort'**
+  /// **'Tap every area where you feel discomfort'**
   String get bodyRegionSubtitle;
 
   /// No description provided for @neck.
@@ -1284,7 +1284,7 @@ abstract class AppLocalizations {
   /// No description provided for @commentHint.
   ///
   /// In en, this message translates to:
-  /// **'e.g. this looks good I guess.'**
+  /// **'Add a note for the employee\'s record (optional)'**
   String get commentHint;
 
   /// No description provided for @submitReview.
@@ -5462,6 +5462,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'About'**
   String get settingsGroupAbout;
+
+  /// E-learning module card: shown instead of a score when the quiz has not been attempted
+  ///
+  /// In en, this message translates to:
+  /// **'Not started'**
+  String get elearningNotStarted;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -40,7 +40,9 @@ class ELearningCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    AppLocalizations.of(context)!.mdlModuleNumber(quizModule.id),
+                    AppLocalizations.of(
+                      context,
+                    )!.mdlModuleNumber(quizModule.id),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w400,
                       fontSize: 12.sp,
@@ -68,26 +70,38 @@ class ELearningCard extends StatelessWidget {
                             fit: BoxFit.contain,
                           ),
                           SizedBox(width: 6.w),
-                          Text(
-                            '${quizModule.highestScore}/5',
-                            style: Theme.of(context).textTheme.titleSmall
-                                ?.copyWith(
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: 14.sp,
-                                ),
-                          ),
-                          SizedBox(width: 6.w),
-                          quizModule.highestScore > 3
-                              ? Assets.icons.status.check.svg(
-                                  width: 18.w,
-                                  height: 18.h,
-                                  fit: BoxFit.contain,
-                                )
-                              : Icon(
-                                  Icons.cancel_outlined,
-                                  size: 18.h,
-                                  color: AppColors.red,
-                                ),
+                          if (quizModule.highestScore == 0)
+                            Text(
+                              AppLocalizations.of(context)!.elearningNotStarted,
+                              style: Theme.of(context).textTheme.titleSmall
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: 14.sp,
+                                    color: AppColors.secondaryText,
+                                  ),
+                            )
+                          else ...[
+                            Text(
+                              '${quizModule.highestScore}/5',
+                              style: Theme.of(context).textTheme.titleSmall
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: 14.sp,
+                                  ),
+                            ),
+                            SizedBox(width: 6.w),
+                            quizModule.highestScore > 3
+                                ? Assets.icons.status.check.svg(
+                                    width: 18.w,
+                                    height: 18.h,
+                                    fit: BoxFit.contain,
+                                  )
+                                : Icon(
+                                    Icons.cancel_outlined,
+                                    size: 18.h,
+                                    color: AppColors.red,
+                                  ),
+                          ],
                         ],
                       ),
                     ),

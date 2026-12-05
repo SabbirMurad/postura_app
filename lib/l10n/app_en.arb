@@ -59,7 +59,7 @@
   "other": "Other",
 
   "bodyRegionTitle": "Select body region(s) with discomfort",
-  "bodyRegionSubtitle": "Select where do you feel discomfort",
+  "bodyRegionSubtitle": "Tap every area where you feel discomfort",
   "neck": "Neck",
   "elbow": "Elbows/Forearms",
   "upperBack": "Upper Back",
@@ -224,7 +224,7 @@
   "painIntensityLabel": "Pain Intensity",
   "decisionLabel": "Decision",
   "commentLabel": "Comment",
-  "commentHint": "e.g. this looks good I guess.",
+  "commentHint": "Add a note for the employee's record (optional)",
   "submitReview": "Submit Review",
   "approved": "Approved",
   "rejected": "Rejected",
@@ -2639,5 +2639,9 @@
   "@settingsGroupAccount": {"description": "Settings page section title"},
   "@settingsGroupLearning": {"description": "Settings page section title"},
   "@settingsGroupPreferences": {"description": "Settings page section title"},
-  "@settingsGroupAbout": {"description": "Settings page section title"}
+  "@settingsGroupAbout": {"description": "Settings page section title"},
+  "elearningNotStarted": "Not started",
+  "@elearningNotStarted": {
+    "description": "E-learning module card: shown instead of a score when the quiz has not been attempted"
+  }
 }

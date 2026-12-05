@@ -129,14 +129,6 @@ class SignatureSectionCPE extends StatelessWidget {
                   ),
           ),
         ),
-        SizedBox(height: 6.h),
-        Align(
-          alignment: Alignment.centerRight,
-          child: Text(
-            '${(state.signaturePath.isNotEmpty || state.signatureRemoteUrl.isNotEmpty) ? 1 : 0}/500',
-            style: TextStyle(fontSize: 11.sp, color: const Color(0xFF9E9E9E)),
-          ),
-        ),
       ],
     );
   }

@@ -14,15 +14,18 @@ class SelectionChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 160),
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 9.h),
+    return Container(
+      // Same outer size selected or not, so a row of chips never reflows
+      // when one is tapped: the check takes the place of extra side padding.
+      padding: selected
+          ? EdgeInsets.fromLTRB(8.w, 9.h, 10.w, 9.h)
+          : EdgeInsets.fromLTRB(18.w, 9.h, 18.w, 9.h),
       decoration: BoxDecoration(
         color: selected ? AppUi.selectedFill : Colors.white,
         borderRadius: BorderRadius.circular(22.r),
         border: Border.all(
           color: selected ? AppColors.primaryColor : AppUi.chipBorder,
-          width: selected ? 1.5 : 1,
+          width: 1.2,
         ),
       ),
       child: Row(
@@ -31,16 +34,16 @@ class SelectionChip extends StatelessWidget {
           if (selected) ...[
             Icon(
               Icons.check_rounded,
-              size: 15.sp,
+              size: 14.w,
               color: AppColors.primaryColor,
             ),
-            SizedBox(width: 5.w),
+            SizedBox(width: 4.w),
           ],
           Text(
             title,
             style: TextStyle(
               fontSize: 13.sp,
-              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              fontWeight: FontWeight.w500,
               color: selected ? AppColors.primaryColor : AppColors.text,
             ),
           ),

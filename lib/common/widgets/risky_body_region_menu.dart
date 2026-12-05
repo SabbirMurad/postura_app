@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
+import 'package:posture_detector_app/common/widgets/ui_kit.dart';
 import 'package:posture_detector_app/constants/colors.dart';
 import 'package:posture_detector_app/l10n/app_localizations.dart';
 
@@ -57,64 +58,59 @@ class RiskBodyRegionMenu extends StatelessWidget {
 
     return Container(
       width: (1.sw - 40.w - 12.w) / 2,
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(
-          color: AppColors.secondaryText.withValues(alpha: 0.15),
-        ),
-      ),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SvgPicture.asset(
+      padding: EdgeInsets.all(12.w),
+      decoration: AppUi.card(radius: 14.r),
+      child: Row(
+        children: [
+          Container(
+            width: 40.w,
+            height: 40.w,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppUi.mutedTrack,
+              borderRadius: BorderRadius.circular(10.r),
+            ),
+            child: SvgPicture.asset(
               'assets/icons/region/${region.replaceAll(' ', '_').toLowerCase()}.svg',
-              width: 28.w,
-              height: 28.w,
+              width: 24.w,
+              height: 24.w,
             ),
-            SizedBox(height: 6.w),
-            Text(
-              _regionLabel(loc),
-              style: TextStyle(
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w600,
-                color: AppColors.text,
-              ),
-            ),
-            // icon,
-            SizedBox(height: 12.h),
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
-              decoration: BoxDecoration(
-                color: statusColor.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(20.r),
-                border: Border.all(color: statusColor.withValues(alpha: 0.4)),
-              ),
-              child: Text(
-                _riskLabel(loc).toUpperCase(),
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  color: statusColor,
-                  fontWeight: FontWeight.w500,
+          ),
+          SizedBox(width: 10.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _regionLabel(loc),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.text,
+                  ),
                 ),
-              ),
+                SizedBox(height: 5.h),
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+                  decoration: BoxDecoration(
+                    color: statusColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(20.r),
+                  ),
+                  child: Text(
+                    _riskLabel(loc),
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      color: darken(statusColor, 0.12),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            // Text(
-            //   risk.toUpperCase(),
-            //   style: TextStyle(
-            //     fontSize: 14.sp,
-            //     fontWeight: FontWeight.w600,
-            //     color: high
-            //         ? AppColors.red
-            //         : medium
-            //         ? AppColors.warning
-            //         : AppColors.green,
-            //   ),
-            // ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

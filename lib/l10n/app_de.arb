@@ -223,7 +223,7 @@
   "painIntensityLabel": "Schmerzintensität",
   "decisionLabel": "Entscheidung",
   "commentLabel": "Kommentar",
-  "commentHint": "z.B. das sieht gut aus.",
+  "commentHint": "Notiz für die Akte des Mitarbeiters (optional)",
   "submitReview": "Bewertung einreichen",
   "approved": "Genehmigt",
   "rejected": "Abgelehnt",
@@ -933,5 +933,6 @@
   "settingsGroupAccount": "Konto",
   "settingsGroupLearning": "Lernen",
   "settingsGroupPreferences": "Einstellungen",
-  "settingsGroupAbout": "Info"
+  "settingsGroupAbout": "Info",
+  "elearningNotStarted": "Noch nicht begonnen"
 }

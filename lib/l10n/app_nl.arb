@@ -223,7 +223,7 @@
   "painIntensityLabel": "Pijnintensiteit",
   "decisionLabel": "Beslissing",
   "commentLabel": "Opmerking",
-  "commentHint": "bijv. dit ziet er goed uit.",
+  "commentHint": "Voeg een notitie toe aan het dossier van de medewerker (optioneel)",
   "submitReview": "Beoordeling indienen",
   "approved": "Goedgekeurd",
   "rejected": "Afgewezen",
@@ -933,5 +933,6 @@
   "settingsGroupAccount": "Account",
   "settingsGroupLearning": "Leren",
   "settingsGroupPreferences": "Voorkeuren",
-  "settingsGroupAbout": "Over"
+  "settingsGroupAbout": "Over",
+  "elearningNotStarted": "Nog niet gestart"
 }

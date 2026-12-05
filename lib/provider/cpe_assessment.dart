@@ -592,7 +592,8 @@ class CpeAssessmentNotifier
           // ignore: use_build_context_synchronously
           final loc = AppLocalizations.of(ctx)!;
           showCustomToast(
-            text: '${loc.success}: ${loc.reviewSubmittedSuccessfully}',
+            text: loc.reviewSubmittedSuccessfully,
+            toastType: ToastTypesInfo(ToastTypes.success),
           );
           // ignore: use_build_context_synchronously
           return true;
