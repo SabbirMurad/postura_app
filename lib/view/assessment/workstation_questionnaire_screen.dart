@@ -133,8 +133,8 @@ class _WorkstationQuestionnaireScreenState
   bool _monitorTooFar = false;
   bool _screenGlare = false;
   bool _hasDocumentHolder = true;
-  // When "Don't use", the cradle and hands-free questions are hidden, reset
-  // and not submitted.
+  // When "Don't use", the cradle and hands-free questions (the ROSA ones and
+  // the two supplemental ones below) are hidden, reset and not submitted.
   PhoneUsage _phoneUsage = PhoneUsage.none;
   bool _phoneCradleNeckShoulder = false;
   bool _hasHandsFreeOption = true;
@@ -145,6 +145,11 @@ class _WorkstationQuestionnaireScreenState
   // Action Report's "Supplemental CPE Findings" section.
   bool _phoneCradleSupplemental = false;
   bool _handsFreeAvailableSupplemental = true;
+  // What is submitted: without a desk phone the neutral answers (no cradling,
+  // hands-free available), so neither supplemental finding is raised.
+  bool get _phoneCradleSubmitted => _usesPhone && _phoneCradleSupplemental;
+  bool get _handsFreeSubmitted =>
+      !_usesPhone || _handsFreeAvailableSupplemental;
 
   // Section C — Mouse & Keyboard
   bool _mouseKeyboardDifferentSurfaces = false;
@@ -208,8 +213,8 @@ class _WorkstationQuestionnaireScreenState
       Navigator.of(context).pop(
         ChecklistAnswers(
           answers: _answers(),
-          phoneCradle: _phoneCradleSupplemental,
-          handsFreeAvailable: _handsFreeAvailableSupplemental,
+          phoneCradle: _phoneCradleSubmitted,
+          handsFreeAvailable: _handsFreeSubmitted,
         ),
       );
       return;
@@ -226,8 +231,8 @@ class _WorkstationQuestionnaireScreenState
     } else {
       notifier.setWorkstationAnswers(_answers());
       notifier.setSupplementalPhoneFindings(
-        phoneCradle: _phoneCradleSupplemental,
-        handsFreeAvailable: _handsFreeAvailableSupplemental,
+        phoneCradle: _phoneCradleSubmitted,
+        handsFreeAvailable: _handsFreeSubmitted,
       );
     }
     context.push(AppRoute.employeeOptionalSymptom);
@@ -479,6 +484,8 @@ class _WorkstationQuestionnaireScreenState
                       if (!_usesPhone) {
                         _phoneCradleNeckShoulder = false;
                         _hasHandsFreeOption = true;
+                        _phoneCradleSupplemental = false;
+                        _handsFreeAvailableSupplemental = true;
                       }
                     }),
                   ),
@@ -496,20 +503,21 @@ class _WorkstationQuestionnaireScreenState
                     _hasHandsFreeOption,
                     (v) => setState(() => _hasHandsFreeOption = v),
                   ),
+                  // Supplemental — informational only, never affects ROSA
+                  // scoring. Only asked of someone who uses a desk phone.
+                  _BoolQuestion(
+                    ++q,
+                    loc.asmQuestionPhoneCradleSupplemental,
+                    _phoneCradleSupplemental,
+                    (v) => setState(() => _phoneCradleSupplemental = v),
+                  ),
+                  _BoolQuestion(
+                    ++q,
+                    loc.asmQuestionHandsFreeSupplemental,
+                    _handsFreeAvailableSupplemental,
+                    (v) => setState(() => _handsFreeAvailableSupplemental = v),
+                  ),
                 ],
-                // Supplemental — informational only, never affects ROSA scoring.
-                _BoolQuestion(
-                  ++q,
-                  loc.asmQuestionPhoneCradleSupplemental,
-                  _phoneCradleSupplemental,
-                  (v) => setState(() => _phoneCradleSupplemental = v),
-                ),
-                _BoolQuestion(
-                  ++q,
-                  loc.asmQuestionHandsFreeSupplemental,
-                  _handsFreeAvailableSupplemental,
-                  (v) => setState(() => _handsFreeAvailableSupplemental = v),
-                ),
 
                 _SectionHeader(loc.asmSectionMouseKeyboard),
                 _BoolQuestion(
