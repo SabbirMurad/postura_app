@@ -133,6 +133,19 @@ class ELearningNotifier extends Notifier<ELearningState> {
         debugPrint('Fetched ${modules.length} module results from backend');
 
         final quizModules = state.quizModules;
+        final certStatus = _parseCertificateStatus(
+          response.data!['certificate'],
+          quizModules,
+        );
+
+        // An expired certificate means the user redoes the whole course. The
+        // server has already reset their progress, so forget the scores held
+        // from the previous round and keep only what it reports (the retake
+        // so far); resetting after applying them would wipe the retake.
+        if (certStatus.type == CertificateStatusType.expired) {
+          _resetModulesForExpiry(quizModules);
+        }
+
         for (final item in modules) {
           try {
             final moduleId = item['module'] as int;
@@ -144,17 +157,7 @@ class ELearningNotifier extends Notifier<ELearningState> {
           }
         }
 
-        final certStatus = _parseCertificateStatus(
-          response.data!['certificate'],
-          quizModules,
-        );
-
-        // If expired, reset all progress so the user redoes from scratch
-        if (certStatus.type == CertificateStatusType.expired) {
-          _resetModulesForExpiry(quizModules);
-        } else {
-          _updateUnlockStatus(quizModules);
-        }
+        _updateUnlockStatus(quizModules);
 
         state = state.copyWith(
           quizModules: List.from(quizModules),
@@ -180,7 +183,9 @@ class ELearningNotifier extends Notifier<ELearningState> {
   /// { "certificate_id": null, "issued_at": null,
   ///   "valid_until": null, "certificate_status": null }
   /// ```
-  /// `certificate_status` is `null` → pending, `"valid"` → valid, `"expired"` → expired.
+  /// `certificate_status` is `null` → pending, `"VALID"` → valid, `"EXPIRED"` → expired.
+  /// The server sends its expired certificate (with `display_expired: true`)
+  /// while the user redoes the course after a reset, until they renew.
   CertificateStatus _parseCertificateStatus(
     dynamic cert,
     List<QuizModule> modules,

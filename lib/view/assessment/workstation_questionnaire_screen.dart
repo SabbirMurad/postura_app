@@ -133,9 +133,12 @@ class _WorkstationQuestionnaireScreenState
   bool _monitorTooFar = false;
   bool _screenGlare = false;
   bool _hasDocumentHolder = true;
+  // When "Don't use", the cradle and hands-free questions are hidden, reset
+  // and not submitted.
   PhoneUsage _phoneUsage = PhoneUsage.none;
   bool _phoneCradleNeckShoulder = false;
   bool _hasHandsFreeOption = true;
+  bool get _usesPhone => _phoneUsage != PhoneUsage.none;
 
   // Supplemental CPE findings — never affect ROSA scoring or the workstation
   // checklist, submitted as a fully separate payload. Only surfaced in the
@@ -185,8 +188,9 @@ class _WorkstationQuestionnaireScreenState
     screenGlare: _screenGlare,
     noDocumentHolder: !_hasDocumentHolder,
     phoneUsage: _phoneUsage,
-    phoneCradleNeckShoulder: _phoneCradleNeckShoulder,
-    noHandsFreeOption: !_hasHandsFreeOption,
+    // Hidden when no desk phone is used: then never submitted as a problem.
+    phoneCradleNeckShoulder: _usesPhone && _phoneCradleNeckShoulder,
+    noHandsFreeOption: _usesPhone && !_hasHandsFreeOption,
     monitorHeightDirection: _monitorHeightDirection,
     mouseKeyboardDifferentSurfaces: _mouseKeyboardDifferentSurfaces,
     mousePinchGrip: _mousePinchGrip,
@@ -470,10 +474,16 @@ class _WorkstationQuestionnaireScreenState
                       PhoneUsage.reachFar: loc.asmPhoneReachFar,
                     },
                     selected: _phoneUsage,
-                    onChanged: (v) => setState(() => _phoneUsage = v),
+                    onChanged: (v) => setState(() {
+                      _phoneUsage = v;
+                      if (!_usesPhone) {
+                        _phoneCradleNeckShoulder = false;
+                        _hasHandsFreeOption = true;
+                      }
+                    }),
                   ),
                 ),
-                if (_phoneUsage != PhoneUsage.none) ...[
+                if (_usesPhone) ...[
                   _BoolQuestion(
                     ++q,
                     loc.asmQuestionPhoneCradle,

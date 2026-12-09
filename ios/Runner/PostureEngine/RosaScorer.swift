@@ -244,10 +244,13 @@ enum RosaScorer {
             + (mods.screenGlare ? 1 : 0)
             + (mods.noDocumentHolder ? 1 : 0)
 
-        // Telephone — base score (none/headset/reach far) + cradle/hands-free modifiers
+        // Telephone — base score (none/headset/reach far) + cradle/hands-free modifiers.
+        // With no desk phone (phoneScore 0) the two modifiers don't apply, even if
+        // an older or stale payload still carries them. Same rule as the backend.
+        let usesPhone = mods.phoneScore > 0
         let phoneArea = mods.phoneScore
-            + (mods.phoneCradleNeckShoulder ? 2 : 0)
-            + (mods.noHandsFreeOption ? 1 : 0)
+            + (usesPhone && mods.phoneCradleNeckShoulder ? 2 : 0)
+            + (usesPhone && mods.noHandsFreeOption ? 1 : 0)
 
         let sectB = tlu(tableB,
                         clamp(phoneArea + mods.durationModifier, 0, 6),

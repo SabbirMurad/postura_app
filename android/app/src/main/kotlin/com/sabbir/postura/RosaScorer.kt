@@ -234,10 +234,13 @@ object RosaScorer {
             (if (mods.screenGlare) 1 else 0) +
             (if (mods.noDocumentHolder) 1 else 0)
 
-        // Telephone — base score (none/headset/reach far) + cradle/hands-free modifiers
+        // Telephone — base score (none/headset/reach far) + cradle/hands-free modifiers.
+        // With no desk phone (phoneScore 0) the two modifiers don't apply, even if
+        // an older or stale payload still carries them. Same rule as the backend.
+        val usesPhone = mods.phoneScore > 0
         val phoneArea = mods.phoneScore +
-            (if (mods.phoneCradleNeckShoulder) 2 else 0) +
-            (if (mods.noHandsFreeOption) 1 else 0)
+            (if (usesPhone && mods.phoneCradleNeckShoulder) 2 else 0) +
+            (if (usesPhone && mods.noHandsFreeOption) 1 else 0)
 
         val sectB = tlu(tableB,
             (phoneArea + mods.durationModifier).coerceIn(0, 6),
