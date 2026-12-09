@@ -5468,6 +5468,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not started'**
   String get elearningNotStarted;
+
+  /// Notifications screen: title shown when the list is empty
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get notificationsEmpty;
+
+  /// Notifications screen: explanation under the empty-list title
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders and updates, such as when your certificate needs renewing, appear here.'**
+  String get notificationsEmptyBody;
+
+  /// Notifications screen: app-bar action that marks every notification read
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get notificationsMarkAllRead;
+
+  /// Notifications screen: shown when the list could not be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your notifications. Pull down to try again.'**
+  String get notificationsLoadError;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

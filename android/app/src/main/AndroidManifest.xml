@@ -9,6 +9,8 @@
          needs no storage permission, so it is not requested there. -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
     <uses-permission android:name="android.permission.CAMERA"/>
+    <!-- Android 13+: needed to show push notifications (asked after sign-in). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
     <!-- Cleartext (HTTP) traffic is NOT allowed in release builds. Local dev over
          http:// is re-enabled only for debug builds via
@@ -62,6 +64,12 @@
         android:exported="false"
         android:screenOrientation="portrait"
         android:theme="@style/Theme.Exercises_FitFuel" />
+
+    <!-- Pushes that arrive while the app is closed use the app's channel
+         (created in firebase_api.dart; same id as the server sends). -->
+    <meta-data
+        android:name="com.google.firebase.messaging.default_notification_channel_id"
+        android:value="high_importance_channel" />
 
     <meta-data
         android:name="flutterEmbedding"

@@ -934,5 +934,9 @@
   "settingsGroupLearning": "Lernen",
   "settingsGroupPreferences": "Einstellungen",
   "settingsGroupAbout": "Info",
-  "elearningNotStarted": "Noch nicht begonnen"
+  "elearningNotStarted": "Noch nicht begonnen",
+  "notificationsEmpty": "Noch keine Benachrichtigungen",
+  "notificationsEmptyBody": "Erinnerungen und Neuigkeiten, zum Beispiel wenn dein Zertifikat verlängert werden muss, erscheinen hier.",
+  "notificationsMarkAllRead": "Alle als gelesen markieren",
+  "notificationsLoadError": "Deine Benachrichtigungen konnten nicht geladen werden. Zieh nach unten, um es erneut zu versuchen."
 }

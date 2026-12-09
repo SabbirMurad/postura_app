@@ -2792,4 +2792,16 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get elearningNotStarted => 'Nog niet gestart';
+
+  @override
+  String get notificationsEmpty => 'Nog geen meldingen';
+
+  @override
+  String get notificationsEmptyBody => 'Herinneringen en updates, bijvoorbeeld wanneer je certificaat verlengd moet worden, verschijnen hier.';
+
+  @override
+  String get notificationsMarkAllRead => 'Alles als gelezen markeren';
+
+  @override
+  String get notificationsLoadError => 'Je meldingen konden niet worden geladen. Trek omlaag om het opnieuw te proberen.';
 }

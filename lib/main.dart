@@ -8,6 +8,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:posture_detector_app/firebase/firebase_options.dart';
+import 'package:posture_detector_app/firebase/firebase_api.dart';
 import 'package:posture_detector_app/services/db/sqlite_service.dart';
 import 'package:posture_detector_app/constants/colors.dart';
 import 'package:posture_detector_app/routes.dart';
@@ -57,6 +58,10 @@ void main() async {
   final savedLang = await AppHelper.instance.getLanguage();
   final savedLocale = savedLang != null ? Locale(savedLang) : null;
   L10n.setLocale(savedLocale ?? const Locale('en'));
+
+  // Push notifications: listen for pushes and taps. Not awaited, so a slow
+  // Firebase never delays startup. Permission is asked after sign-in.
+  unawaited(PushService.instance.init());
 
   runApp(
     ProviderScope(

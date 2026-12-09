@@ -10,6 +10,7 @@ import 'package:posture_detector_app/constants/colors.dart';
 import 'package:posture_detector_app/provider/e_learning.dart';
 import 'package:posture_detector_app/common/widgets/app_top_section.dart';
 import 'package:posture_detector_app/helpers/app_helper.dart';
+import 'package:posture_detector_app/firebase/firebase_api.dart';
 
 // Language names stay in their own language whatever the app language is,
 // so people can always find theirs; that is why they are not translated.
@@ -122,8 +123,10 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               PrimaryButton(
-                onTap: () {
-                  AppHelper.instance.setLanguage(_selectedLanguage);
+                onTap: () async {
+                  await AppHelper.instance.setLanguage(_selectedLanguage);
+                  // Push notifications follow the app's language.
+                  PushService.instance.register_token();
                   ref.read(localeProvider.notifier).state = Locale(
                     _selectedLanguage,
                   );

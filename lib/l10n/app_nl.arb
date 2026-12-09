@@ -934,5 +934,9 @@
   "settingsGroupLearning": "Leren",
   "settingsGroupPreferences": "Voorkeuren",
   "settingsGroupAbout": "Over",
-  "elearningNotStarted": "Nog niet gestart"
+  "elearningNotStarted": "Nog niet gestart",
+  "notificationsEmpty": "Nog geen meldingen",
+  "notificationsEmptyBody": "Herinneringen en updates, bijvoorbeeld wanneer je certificaat verlengd moet worden, verschijnen hier.",
+  "notificationsMarkAllRead": "Alles als gelezen markeren",
+  "notificationsLoadError": "Je meldingen konden niet worden geladen. Trek omlaag om het opnieuw te proberen."
 }

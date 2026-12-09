@@ -1,26 +1,28 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'package:posture_detector_app/routes.dart';
-import 'package:posture_detector_app/utils/print_helper.dart';
-import 'package:posture_detector_app/utils/l10n.dart';
-import 'package:posture_detector_app/utils/safe_url.dart';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:http/http.dart' as http;
-import 'package:path_provider/path_provider.dart';
+import 'package:posture_detector_app/helpers/app_helper.dart';
+import 'package:posture_detector_app/routes.dart';
+import 'package:posture_detector_app/services/network/custom_http.dart';
+import 'package:posture_detector_app/utils/l10n.dart';
+import 'package:posture_detector_app/utils/print_helper.dart';
 
-// ── Notification Channel ──────────────────────────────────────────────────────
+// Push notifications from the Postura server (Firebase Cloud Messaging).
+//
+// The server sends a push together with an in-app notification, for example a
+// certificate renewal reminder or "your assessment has been reviewed". Each
+// push carries `type` and `notification_id` in its data, which decide where a
+// tap leads and which in-app notification it marks read.
 
-const _ios_settings = DarwinInitializationSettings();
-const _android_settings = AndroidInitializationSettings('@mipmap/ic_launcher');
-const _init_settings = InitializationSettings(
-  android: _android_settings,
-  iOS: _ios_settings,
-);
+// ── Notification channel ──────────────────────────────────────────────────────
 
-// A getter so the channel name and description (shown in the phone's
-// notification settings) follow the selected language. The id stays fixed.
+// The id must match ANDROID_CHANNEL on the server (integrations/firebase.rs).
+// A getter so the name and description (shown in the phone's notification
+// settings) follow the selected language.
 AndroidNotificationChannel get android_channel => AndroidNotificationChannel(
   'high_importance_channel',
   l10n.genNotificationChannelName,
@@ -28,256 +30,193 @@ AndroidNotificationChannel get android_channel => AndroidNotificationChannel(
   importance: Importance.high,
 );
 
-final local_notification_plugin = FlutterLocalNotificationsPlugin()
-  ..initialize(
-    _init_settings,
-    onDidReceiveNotificationResponse: _handle_notification_response,
-    onDidReceiveBackgroundNotificationResponse:
-        _handle_background_notification_response,
-  );
+final _local_notifications = FlutterLocalNotificationsPlugin();
 
-// ── Notification Types ────────────────────────────────────────────────────────
+/// Unread in-app notifications, for the badge on the Notifications row.
+final ValueNotifier<int> unread_notifications = ValueNotifier<int>(0);
 
-enum NotificationType {
-  system,
-  liked_profile,
-  liked_post,
-  commented_post,
-  started_following,
-  friend_request,
-  friend_request_reject,
-  friend_request_accept,
-  incoming_call, // ✅ added for call notifications
-  message,
-}
+// ── Push service ──────────────────────────────────────────────────────────────
 
-// ── Notification State ────────────────────────────────────────────────────────
+class PushService {
+  PushService._();
+  static final instance = PushService._();
 
-// Tracks message threads for MessagingStyleInformation grouping
-final Map<String, List<Message>> notification_texts = {};
+  final _messaging = FirebaseMessaging.instance;
 
-// ── Response Handlers ─────────────────────────────────────────────────────────
+  /// A tap that arrived before the home screen was shown (app opened from a
+  /// notification). Handled once home appears.
+  Map<String, dynamic>? _pending;
+  bool _home_ready = false;
 
-Future<void> _handle_notification_response(
-  NotificationResponse response,
-) async {
-  printLine('Notification tapped — action: ${response.actionId}');
-  AppRoute.go('/');
-}
-
-// Runs in a background isolate — keep it minimal, no providers or state
-Future<void> _handle_background_notification_response(
-  NotificationResponse response,
-) async {
-  printLine('Background notification action: ${response.actionId}');
-
-  switch (response.actionId) {
-    case 'reply_action_id':
-      // TODO: send reply
-      break;
-    case 'mark_as_read_action_id':
-      // TODO: mark conversation as read
-      break;
-    case 'follow_back_action_id':
-      // TODO: follow back
-      break;
-    case 'accept_friend_request_action_id':
-      // TODO: accept request
-      break;
-    case 'reject_friend_request_action_id':
-      // TODO: reject request
-      break;
-  }
-
-  AppRoute.go('/');
-}
-
-// ── Foreground Message Handler ────────────────────────────────────────────────
-
-Future<void> handle_message(RemoteMessage message) async {
-  printLine('Notification incoming — topic: ${message.data['topic']}');
-
-  final data = message.data;
-  final topic_str = data['topic'] as String?;
-  final notification_id = data['group_id'] != null
-      ? int.parse(data['group_id'])
-      : message.hashCode;
-
-  // Map topic string to enum — unknown topics are ignored
-  final NotificationType? type = NotificationType.values
-      .where((e) => e.name == topic_str)
-      .firstOrNull;
-
-  if (type == null) {
-    printLine('Notification topic not implemented: $topic_str');
-    return;
-  }
-
-  final List<AndroidNotificationAction> actions = _build_actions(type, data);
-  final StyleInformation? style_information = await _build_style(type, data);
-
-  local_notification_plugin.show(
-    notification_id,
-    data['title'],
-    data['body'],
-    NotificationDetails(
-      android: AndroidNotificationDetails(
-        android_channel.id,
-        android_channel.name,
-        channelDescription: android_channel.description,
-        icon: '@mipmap/ic_launcher',
-        enableLights: true,
-        color: const Color(0xFF9A79F5),
-        styleInformation: style_information,
-        actions: actions,
-        priority: Priority.high,
-        importance: Importance.high,
-      ),
-    ),
-    payload: jsonEncode(data),
-  );
-}
-
-// ── Action Builder ────────────────────────────────────────────────────────────
-
-List<AndroidNotificationAction> _build_actions(
-  NotificationType type,
-  Map<String, dynamic> data,
-) {
-  switch (type) {
-    case NotificationType.started_following:
-      return [
-        AndroidNotificationAction('follow_back_action_id', l10n.genFollowBack),
-      ];
-
-    case NotificationType.friend_request:
-      return [
-        AndroidNotificationAction(
-          'accept_friend_request_action_id',
-          l10n.genAccept,
+  /// Call once at startup, after Firebase.initializeApp.
+  Future<void> init() async {
+    try {
+      await _local_notifications.initialize(
+        const InitializationSettings(
+          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+          iOS: DarwinInitializationSettings(
+            requestAlertPermission: false,
+            requestBadgePermission: false,
+            requestSoundPermission: false,
+          ),
         ),
-        AndroidNotificationAction(
-          'reject_friend_request_action_id',
-          l10n.genReject,
-        ),
-      ];
-
-    case NotificationType.message:
-      return [
-        AndroidNotificationAction(
-          'reply_action_id',
-          l10n.genReply,
-          inputs: [
-            AndroidNotificationActionInput(label: l10n.genTypeYourReply),
-          ],
-        ),
-        AndroidNotificationAction(
-          'mark_as_read_action_id',
-          l10n.genMarkAsRead,
-        ),
-      ];
-
-    case NotificationType.incoming_call:
-      return [
-        AndroidNotificationAction('accept_call_action_id', l10n.genAccept),
-        AndroidNotificationAction('reject_call_action_id', l10n.genReject),
-      ];
-
-    default:
-      return [];
-  }
-}
-
-// ── Style Builder ─────────────────────────────────────────────────────────────
-
-Future<StyleInformation?> _build_style(
-  NotificationType type,
-  Map<String, dynamic> data,
-) async {
-  // Message notifications use conversation threading style
-  if (type == NotificationType.message) {
-    final group_id = data['group_id'] as String;
-
-    notification_texts[group_id] ??= [];
-    notification_texts[group_id]!.add(
-      Message(data['body'], DateTime.now(), null),
-    );
-
-    return MessagingStyleInformation(
-      const Person(name: 'Sabbir'), // TODO: replace with actual user name
-      conversationTitle: data['title'],
-      groupConversation: false,
-      messages: notification_texts[group_id],
-    );
-  }
-
-  // All other types use a big picture if an image URL is provided
-  if (data['image'] != null) {
-    final image_path = await _download_and_save_image(
-      data['image'],
-      'notification_image.jpg',
-    );
-    if (image_path != null) {
-      return BigPictureStyleInformation(
-        FilePathAndroidBitmap(image_path),
-        contentTitle: data['title'],
-        summaryText: data['body'],
+        onDidReceiveNotificationResponse: (response) {
+          final payload = response.payload;
+          if (payload == null || payload.isEmpty) return;
+          try {
+            _open(Map<String, dynamic>.from(jsonDecode(payload) as Map));
+          } catch (_) {}
+        },
       );
+      await _local_notifications
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >()
+          ?.createNotificationChannel(android_channel);
+
+      await _messaging.setForegroundNotificationPresentationOptions(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+
+      // While the app is open: Android shows nothing by itself, so show it.
+      FirebaseMessaging.onMessage.listen(_show_in_foreground);
+      // Tapped while the app was in the background.
+      FirebaseMessaging.onMessageOpenedApp.listen((m) => _open(m.data));
+      // Tapped while the app was closed.
+      final initial = await _messaging.getInitialMessage();
+      if (initial != null) _open(initial.data);
+
+      _messaging.onTokenRefresh.listen((_) => register_token());
+    } catch (e) {
+      printLine('PushService.init error: $e');
     }
   }
 
-  return null;
-}
+  /// Ask for permission and tell the server where to send this person's
+  /// pushes, with the app's language so they arrive in it. Only re-sent when
+  /// the token or the language changed, unless [force].
+  Future<void> register_token({bool force = false}) async {
+    try {
+      final access = await AppHelper.instance.getAccessToken();
+      if (access == null || access.isEmpty) return;
 
-// ── Image Download ────────────────────────────────────────────────────────────
+      await _messaging.requestPermission();
+      final token = await _messaging.getToken();
+      if (token == null) return;
 
-Future<String?> _download_and_save_image(Object? url, String file_name) async {
-  try {
-    // The URL arrives in a push payload. Fetch it only if it is https on our
-    // own host; anything else is ignored and the notification shows no image.
-    final uri = SafeUrl.trusted(url);
-    if (uri == null) return null;
+      final language = await AppHelper.instance.getLanguage() ?? 'en';
+      final registered = '$token|$language';
+      if (!force && await AppHelper.instance.getFcmToken() == registered) {
+        return;
+      }
 
-    final response = await http.get(uri);
-    if (response.statusCode != 200) return null;
-    final directory = await getTemporaryDirectory();
-    final file_path = '${directory.path}/$file_name';
-    final file = File(file_path);
-
-    if (await file.exists()) await file.delete();
-    await file.writeAsBytes(response.bodyBytes);
-
-    return file_path;
-  } catch (e) {
-    printLine('Error downloading notification image: $e');
-    return null;
+      final response = await CustomHttp.post(
+        endpoint: 'notifications/fcm/register/',
+        body: {
+          'token': token,
+          'platform': Platform.isIOS ? 'ios' : 'android',
+          'language': language,
+        },
+        showFloatingError: false,
+      );
+      if (response.ok) await AppHelper.instance.setFcmToken(registered);
+    } catch (e) {
+      printLine('PushService.register_token error: $e');
+    }
   }
-}
 
-// ── FirebaseApi ───────────────────────────────────────────────────────────────
+  /// The home screen is showing: handle a tap that opened the app, and
+  /// refresh the unread badge.
+  void home_ready() {
+    _home_ready = true;
+    refresh_unread();
+    final pending = _pending;
+    _pending = null;
+    if (pending != null) _navigate(pending);
+  }
 
-class FirebaseApi {
-  final _firebase_messaging = FirebaseMessaging.instance;
+  /// Forget the session state on log out.
+  void reset() {
+    _home_ready = false;
+    _pending = null;
+    unread_notifications.value = 0;
+  }
 
-  Future<void> init_notification() async {
-    await _firebase_messaging.requestPermission();
+  Future<void> refresh_unread() async {
+    try {
+      final response = await CustomHttp.get(
+        endpoint: 'notifications/unread-count/',
+        showFloatingError: false,
+      );
+      if (!response.ok) return;
+      final count = response.data?['data']?['unread_count'];
+      if (count is int) unread_notifications.value = count;
+    } catch (_) {}
+  }
 
-    await _firebase_messaging.setForegroundNotificationPresentationOptions(
-      alert: true,
-      badge: true,
-      sound: true,
+  Future<void> mark_read(String? notification_id) async {
+    if (notification_id == null || notification_id.isEmpty) return;
+    final response = await CustomHttp.post(
+      endpoint: 'notifications/$notification_id/read/',
+      showFloatingError: false,
     );
-
-    // Wire up all message entry points
-    FirebaseMessaging.instance.getInitialMessage().then(_handle_app_open);
-    FirebaseMessaging.onMessageOpenedApp.listen(_handle_app_open);
-    FirebaseMessaging.onBackgroundMessage(handle_message);
-    FirebaseMessaging.onMessage.listen(handle_message);
+    if (response.ok) await refresh_unread();
   }
 
-  // Handles tapping a notification that opened the app from terminated/background state
-  void _handle_app_open(RemoteMessage? message) {
-    if (message == null) return;
-    // TODO: route to the relevant screen based on message.data['topic']
+  /// Where a notification leads, or null to stay where the person is.
+  static String? route_for(String? type) {
+    switch (type) {
+      case 'certificate_expiring':
+      case 'certificate_expired':
+        return AppRoute.elearning;
+      default:
+        // review_signed: the result shows on the home screen.
+        return null;
+    }
+  }
+
+  void _open(Map<String, dynamic> data) {
+    unawaited(mark_read(data['notification_id'] as String?));
+    if (_home_ready) {
+      _navigate(data);
+    } else {
+      _pending = data;
+    }
+  }
+
+  void _navigate(Map<String, dynamic> data) {
+    final route = route_for(data['type'] as String?);
+    if (route != null) AppRoute.push(route);
+  }
+
+  Future<void> _show_in_foreground(RemoteMessage message) async {
+    final notification = message.notification;
+    final title = notification?.title ?? message.data['title'] as String?;
+    final body = notification?.body ?? message.data['body'] as String?;
+    if (title == null && body == null) return;
+    refresh_unread();
+
+    // iOS shows foreground pushes itself (presentation options above).
+    if (Platform.isIOS) return;
+
+    await _local_notifications.show(
+      message.messageId?.hashCode ?? message.hashCode,
+      title,
+      body,
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          android_channel.id,
+          android_channel.name,
+          channelDescription: android_channel.description,
+          icon: '@mipmap/ic_launcher',
+          color: const Color(0xFF9A79F5),
+          priority: Priority.high,
+          importance: Importance.high,
+        ),
+      ),
+      payload: jsonEncode(message.data),
+    );
   }
 }

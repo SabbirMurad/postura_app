@@ -2792,4 +2792,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get elearningNotStarted => 'Sin empezar';
+
+  @override
+  String get notificationsEmpty => 'Aún no hay notificaciones';
+
+  @override
+  String get notificationsEmptyBody => 'Aquí aparecerán recordatorios y novedades, por ejemplo cuando tengas que renovar tu certificado.';
+
+  @override
+  String get notificationsMarkAllRead => 'Marcar todo como leído';
+
+  @override
+  String get notificationsLoadError => 'No se han podido cargar tus notificaciones. Desliza hacia abajo para volver a intentarlo.';
 }

@@ -934,5 +934,9 @@
   "settingsGroupLearning": "Aprendizaje",
   "settingsGroupPreferences": "Preferencias",
   "settingsGroupAbout": "Información",
-  "elearningNotStarted": "Sin empezar"
+  "elearningNotStarted": "Sin empezar",
+  "notificationsEmpty": "Aún no hay notificaciones",
+  "notificationsEmptyBody": "Aquí aparecerán recordatorios y novedades, por ejemplo cuando tengas que renovar tu certificado.",
+  "notificationsMarkAllRead": "Marcar todo como leído",
+  "notificationsLoadError": "No se han podido cargar tus notificaciones. Desliza hacia abajo para volver a intentarlo."
 }

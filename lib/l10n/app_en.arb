@@ -2643,5 +2643,21 @@
   "elearningNotStarted": "Not started",
   "@elearningNotStarted": {
     "description": "E-learning module card: shown instead of a score when the quiz has not been attempted"
+  },
+  "notificationsEmpty": "No notifications yet",
+  "@notificationsEmpty": {
+    "description": "Notifications screen: title shown when the list is empty"
+  },
+  "notificationsEmptyBody": "Reminders and updates, such as when your certificate needs renewing, appear here.",
+  "@notificationsEmptyBody": {
+    "description": "Notifications screen: explanation under the empty-list title"
+  },
+  "notificationsMarkAllRead": "Mark all as read",
+  "@notificationsMarkAllRead": {
+    "description": "Notifications screen: app-bar action that marks every notification read"
+  },
+  "notificationsLoadError": "Couldn't load your notifications. Pull down to try again.",
+  "@notificationsLoadError": {
+    "description": "Notifications screen: shown when the list could not be loaded"
   }
 }

@@ -10,6 +10,7 @@ import 'package:posture_detector_app/l10n/app_localizations.dart';
 import 'package:posture_detector_app/common/dialogs/logout_confirm_dialog.dart';
 import 'package:posture_detector_app/common/widgets/settings_group.dart';
 import 'package:posture_detector_app/gen/assets.gen.dart';
+import 'package:posture_detector_app/firebase/firebase_api.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -55,14 +56,17 @@ class ProfileScreen extends ConsumerWidget {
                     title: loc.accountSettings,
                     onTap: () => context.push(AppRoute.businessAccountSettings),
                   ),
-                  SettingsRow(
-                    iconPath: Assets.icons.general.notification.path,
-                    tint: const Color(0xFFE8912D),
-                    // EN: "Notifications"
-                    title: loc.notifications,
-                    onTap: () {
-                      // TODO: Implement notifications navigation
-                    },
+                  // Shows the unread count, kept current by PushService.
+                  ValueListenableBuilder<int>(
+                    valueListenable: unread_notifications,
+                    builder: (context, unread, _) => SettingsRow(
+                      iconPath: Assets.icons.general.notification.path,
+                      tint: const Color(0xFFE8912D),
+                      // EN: "Notifications"
+                      title: loc.notifications,
+                      value: unread > 0 ? '$unread' : null,
+                      onTap: () => context.push(AppRoute.notifications),
+                    ),
                   ),
                 ],
               ),

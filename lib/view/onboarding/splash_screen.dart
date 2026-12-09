@@ -1,4 +1,3 @@
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +5,7 @@ import 'package:posture_detector_app/common/widgets/custom_toast.dart';
 import 'package:posture_detector_app/constants/colors.dart';
 import 'package:posture_detector_app/l10n/app_localizations.dart';
 import 'package:posture_detector_app/routes.dart';
+import 'package:posture_detector_app/firebase/firebase_api.dart';
 import 'package:posture_detector_app/helpers/app_helper.dart';
 import 'package:posture_detector_app/gen/assets.gen.dart';
 import 'package:posture_detector_app/models/user_type.dart';
@@ -60,26 +60,9 @@ class _SplashScreenState extends State<SplashScreen>
     super.dispose();
   }
 
-  Future<void> _saveFcmToken() async {
-    try {
-      final fcmToken = await FirebaseMessaging.instance.getToken();
-      if (fcmToken == null) return;
+  // Tells the server where to send this person's push notifications.
+  Future<void> _saveFcmToken() => PushService.instance.register_token();
 
-      final savedToken = await AppHelper.instance.getFcmToken();
-      if (savedToken == fcmToken) return;
-
-      final response = await CustomHttp.post(
-        endpoint: 'notifications/fcm/register/',
-        body: {'token': fcmToken},
-      );
-
-      if (response.ok) {
-        await AppHelper.instance.setFcmToken(fcmToken);
-      }
-    } catch (e) {
-      printLine('SplashScreen _saveFcmToken error: $e');
-    }
-  }
 
   /// Fetches the authoritative `has_onboarded` flag from the server and mirrors
   /// it into local storage. Returns null when the request fails so the caller can

@@ -29,6 +29,7 @@ import 'package:posture_detector_app/view/onboarding/splash_screen.dart';
 import 'package:posture_detector_app/view/auth/signup/employee_work_detail_screen.dart';
 import 'package:posture_detector_app/common/screens/privacy_policy_screen.dart';
 import 'package:go_router/go_router.dart';
+import 'package:posture_detector_app/view/notifications/notifications_screen.dart';
 
 class AppRoute {
   AppRoute._();
@@ -90,6 +91,7 @@ class AppRoute {
 
   // ── Shared ──
   static const privacyPolicy = '/privacy-policy';
+  static const notifications = '/notifications';
 
   static void push(String route) => allRoutes.push(route);
   static void go(String route) => allRoutes.go(route);
@@ -256,6 +258,10 @@ class AppRoute {
       GoRoute(
         path: AppRoute.privacyPolicy,
         builder: (context, state) => const PrivacyPolicyScreen(),
+      ),
+      GoRoute(
+        path: AppRoute.notifications,
+        builder: (context, state) => const NotificationsScreen(),
       ),
     ],
   );

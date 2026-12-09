@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:posture_detector_app/firebase/firebase_api.dart';
 import 'package:posture_detector_app/view/equipment/equipment_screen.dart';
 import 'package:posture_detector_app/view/home/home_screen.dart';
 import 'package:posture_detector_app/view/profile/profile_screen.dart';
@@ -30,6 +31,15 @@ class _BottomNavState extends State<BottomNavBusiness> {
     ScanBusinessScreen(),
     ProfileScreen(),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    // Opens a notification tapped before home was shown; refreshes the badge.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => PushService.instance.home_ready(),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
