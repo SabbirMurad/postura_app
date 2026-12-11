@@ -2804,4 +2804,171 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get notificationsLoadError => 'Je meldingen konden niet worden geladen. Trek omlaag om het opnieuw te proberen.';
+
+  @override
+  String get cpeRevReleasedTitle => 'Vrijgegeven zonder professionele beoordeling';
+
+  @override
+  String get cpeRevReleasedBody => 'Je resultaat heeft een laag risico. Daarom is het vrijgegeven zonder beoordeling door een gecertificeerde ergonoom (CPE).';
+
+  @override
+  String get cpeRevRequestButton => 'Professionele beoordeling aanvragen';
+
+  @override
+  String get cpeRevRequestDialogTitle => 'Professionele beoordeling aanvragen?';
+
+  @override
+  String get cpeRevRequestDialogBody => 'Een gecertificeerde ergonoom (CPE) controleert deze beoordeling. Je resultaat en oefeningen blijven intussen beschikbaar.';
+
+  @override
+  String get cpeRevRequestConfirm => 'Aanvraag versturen';
+
+  @override
+  String get cpeRevRequestSent => 'Aanvraag verstuurd. Een CPE beoordeelt deze beoordeling.';
+
+  @override
+  String get cpeRevRequestFailed => 'Je aanvraag kon niet worden verstuurd. Probeer het opnieuw.';
+
+  @override
+  String get cpeRevAlreadyInReview => 'Deze beoordeling is al gecontroleerd of wacht op een CPE.';
+
+  @override
+  String get cpeRevRequestedTitle => 'Professionele beoordeling aangevraagd';
+
+  @override
+  String cpeRevRequestedBody(String date) {
+    return 'Je hebt op $date een professionele beoordeling aangevraagd; een CPE controleert deze beoordeling.';
+  }
+
+  @override
+  String get cpeRevPdfLabel => 'Professionele beoordeling';
+
+  @override
+  String get cpeRevPdfReleased => 'Vrijgegeven zonder beoordeling (laag risico)';
+
+  @override
+  String cpeRevPdfRequested(String date) {
+    return 'Aangevraagd op $date';
+  }
+
+  @override
+  String get cpeRouteNoSignature => 'Geen handtekening nodig';
+
+  @override
+  String get cpeRouteChipPriority => 'Prioriteit';
+
+  @override
+  String get cpeRouteChipAudit => 'Auditsteekproef';
+
+  @override
+  String get cpeRouteChipEmployeeAsked => 'Medewerker vroeg om beoordeling';
+
+  @override
+  String get cpeRouteChipShadowRelease => 'Schaduwmodus: zou worden vrijgegeven';
+
+  @override
+  String get cpeRouteSectionTitle => 'Beoordelingsroute';
+
+  @override
+  String get cpeRouteHealthAdvice => 'Gezondheidsadvies getoond, CPE ziet het als eerste';
+
+  @override
+  String get cpeRoutePriority => 'CPE-beoordeling met voorrang';
+
+  @override
+  String get cpeRouteReview => 'CPE-beoordeling';
+
+  @override
+  String get cpeRouteAutoRelease => 'Vrijgegeven zonder handtekening';
+
+  @override
+  String get cpeRouteAutoReleaseShadow => 'Zou worden vrijgegeven zonder handtekening';
+
+  @override
+  String get cpeRouteShadowNote => 'Schaduwmodus: alleen zichtbaar voor beoordelaars. Elke beoordeling wordt nog steeds ondertekend.';
+
+  @override
+  String get cpeRouteSignatureNow => 'Je handtekening is nodig.';
+
+  @override
+  String get cpeRouteNoSignatureNow => 'Geen handtekening nodig. Je kunt de beoordeling toch controleren.';
+
+  @override
+  String get cpeRouteAuditSelected => 'Gekozen voor de auditsteekproef.';
+
+  @override
+  String cpeRouteAuditSelectedRate(String rate) {
+    return 'Gekozen voor de auditsteekproef ($rate% van de vrijgegeven beoordelingen).';
+  }
+
+  @override
+  String cpeRouteEmployeeRequested(String date) {
+    return 'De medewerker vroeg op $date om een beoordeling.';
+  }
+
+  @override
+  String get cpeRouteReasonsTitle => 'Redenen';
+
+  @override
+  String get cpeRouteNoReasons => 'Niets te controleren: ROSA 1–4 zonder rode vlag, fotoprobleem of oefenwaarschuwing.';
+
+  @override
+  String get cpeRouteSourceRedFlag => 'Rode vlag';
+
+  @override
+  String get cpeRouteSourceScan => 'Foto\'s';
+
+  @override
+  String get cpeRouteSourceExercise => 'Oefeningen';
+
+  @override
+  String get cpeRouteSourceRosa => 'ROSA';
+
+  @override
+  String get cpeRouteSourcePolicy => 'Beleid';
+
+  @override
+  String get cpeRouteSourceEmployee => 'Medewerker';
+
+  @override
+  String get cpeRouteReasonRedFlag => 'Een rodevlag-antwoord was positief: de oefeningen zijn gestopt en het gezondheidsadvies is direct getoond.';
+
+  @override
+  String get cpeRouteReasonPhotosOnly => 'Beoordeling met alleen foto\'s: de ergonoom beantwoordt de werkplekvragen.';
+
+  @override
+  String get cpeRouteReasonExercise => 'Het oefenplan vraagt om een CPE-controle (pijn van 4/10 of meer, zenuwklachten of pijn die 6 weken of langer duurt).';
+
+  @override
+  String get cpeRouteReasonTier4 => 'ROSA 7–10 (niveau 4, zeer hoog).';
+
+  @override
+  String get cpeRouteReasonTier3 => 'ROSA 5–6 (niveau 3, hoog).';
+
+  @override
+  String get cpeRouteReasonRosaMissing => 'Er is geen ROSA-score vastgelegd, dus de beoordeling kan niet zonder controle worden vrijgegeven.';
+
+  @override
+  String get cpeRouteReasonAuditRateNotSet => 'Voor dit bedrijf is geen auditpercentage ingesteld, dus elke beoordeling heeft nog steeds een handtekening nodig.';
+
+  @override
+  String get cpeRouteReasonEmployeeRequested => 'De medewerker vroeg om een CPE-beoordeling.';
+
+  @override
+  String get cpeQueueAll => 'Alle';
+
+  @override
+  String get cpeQueueRequired => 'Handtekening nodig';
+
+  @override
+  String get cpeQueuePriority => 'Prioriteit';
+
+  @override
+  String get cpeQueueReleased => 'Vrijgegeven';
+
+  @override
+  String get cpeQueueAudit => 'Auditsteekproef';
+
+  @override
+  String get cpeQueueEmpty => 'Geen beoordelingen in deze weergave.';
 }

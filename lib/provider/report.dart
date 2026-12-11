@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:posture_detector_app/models/analysis/analysis_report.dart';
+import 'package:posture_detector_app/models/analysis/cpe_review.dart';
 import 'package:posture_detector_app/services/network/custom_http.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -96,6 +97,60 @@ class ReportNotifier extends _$ReportNotifier {
       // EN: "Failed to fetch reports"
       showCustomToast(text: _loc.failedToFetchReports);
     }
+  }
+
+  /// Selective CPE review: the employee asks for a CPE review of an
+  /// assessment that was released without one.
+  /// POST assessments/{scan_id}/request-review (no body).
+  /// Returns true when the request went through.
+  Future<bool> requestReview() async {
+    final report = state.analysisReport;
+    if (report == null || report.scanId.isEmpty) {
+      showCustomToast(text: _loc.cpeRevRequestFailed);
+      return false;
+    }
+    try {
+      final response = await CustomHttp.post(
+        endpoint: 'assessments/${report.scanId}/request-review',
+        showFloatingError: false,
+      );
+      if (response.ok) {
+        final data = response.data;
+        final review = data is Map
+            ? EmployeeCpeReview.fromJson(data['cpe_review'])
+            : null;
+        _replaceCpeReview(
+          report.scanId,
+          review ??
+              EmployeeCpeReview(
+                reviewRequestedAt: DateTime.now().toUtc().toIso8601String(),
+              ),
+        );
+        showCustomToast(
+          text: _loc.cpeRevRequestSent,
+          toastType: ToastTypesInfo(ToastTypes.success),
+        );
+        return true;
+      }
+      if (response.status_code == 400) {
+        // Already reviewed, or already in the CPE queue: show the current state.
+        showCustomToast(text: _loc.cpeRevAlreadyInReview);
+        fetchMyReports();
+        return false;
+      }
+      showCustomToast(text: response.error ?? _loc.cpeRevRequestFailed);
+    } catch (e) {
+      debugPrint('Request review error: $e');
+      showCustomToast(text: _loc.cpeRevRequestFailed);
+    }
+    return false;
+  }
+
+  /// Swap in the new review state, unless the shown report changed meanwhile.
+  void _replaceCpeReview(String scanId, EmployeeCpeReview review) {
+    final current = state.analysisReport;
+    if (current == null || current.scanId != scanId) return;
+    setData(current.withCpeReview(review));
   }
 }
 

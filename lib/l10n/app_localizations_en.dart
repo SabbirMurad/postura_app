@@ -2804,4 +2804,171 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsLoadError => 'Couldn\'t load your notifications. Pull down to try again.';
+
+  @override
+  String get cpeRevReleasedTitle => 'Released without a professional review';
+
+  @override
+  String get cpeRevReleasedBody => 'Your result is low risk, so it was released without a review by a certified ergonomist (CPE).';
+
+  @override
+  String get cpeRevRequestButton => 'Request a professional review';
+
+  @override
+  String get cpeRevRequestDialogTitle => 'Request a professional review?';
+
+  @override
+  String get cpeRevRequestDialogBody => 'A certified ergonomist (CPE) will check this assessment. Your result and exercises stay available in the meantime.';
+
+  @override
+  String get cpeRevRequestConfirm => 'Send request';
+
+  @override
+  String get cpeRevRequestSent => 'Request sent. A CPE will review this assessment.';
+
+  @override
+  String get cpeRevRequestFailed => 'Couldn\'t send your request. Please try again.';
+
+  @override
+  String get cpeRevAlreadyInReview => 'This assessment has already been reviewed or is waiting for a CPE.';
+
+  @override
+  String get cpeRevRequestedTitle => 'Professional review requested';
+
+  @override
+  String cpeRevRequestedBody(String date) {
+    return 'You asked for a professional review on $date; a CPE will check this assessment.';
+  }
+
+  @override
+  String get cpeRevPdfLabel => 'Professional review';
+
+  @override
+  String get cpeRevPdfReleased => 'Released without review (low risk)';
+
+  @override
+  String cpeRevPdfRequested(String date) {
+    return 'Requested on $date';
+  }
+
+  @override
+  String get cpeRouteNoSignature => 'No signature needed';
+
+  @override
+  String get cpeRouteChipPriority => 'Priority';
+
+  @override
+  String get cpeRouteChipAudit => 'Audit sample';
+
+  @override
+  String get cpeRouteChipEmployeeAsked => 'Employee asked for review';
+
+  @override
+  String get cpeRouteChipShadowRelease => 'Shadow: would be released';
+
+  @override
+  String get cpeRouteSectionTitle => 'Review route';
+
+  @override
+  String get cpeRouteHealthAdvice => 'Health advice shown, CPE sees it first';
+
+  @override
+  String get cpeRoutePriority => 'Priority CPE review';
+
+  @override
+  String get cpeRouteReview => 'CPE review';
+
+  @override
+  String get cpeRouteAutoRelease => 'Released without a signature';
+
+  @override
+  String get cpeRouteAutoReleaseShadow => 'Would be released without a signature';
+
+  @override
+  String get cpeRouteShadowNote => 'Shadow mode: shown to reviewers only. Every assessment is still signed.';
+
+  @override
+  String get cpeRouteSignatureNow => 'Your signature is needed.';
+
+  @override
+  String get cpeRouteNoSignatureNow => 'No signature needed. You can still review it.';
+
+  @override
+  String get cpeRouteAuditSelected => 'Picked for the audit sample.';
+
+  @override
+  String cpeRouteAuditSelectedRate(String rate) {
+    return 'Picked for the audit sample ($rate% of released assessments).';
+  }
+
+  @override
+  String cpeRouteEmployeeRequested(String date) {
+    return 'The employee asked for a review on $date.';
+  }
+
+  @override
+  String get cpeRouteReasonsTitle => 'Reasons';
+
+  @override
+  String get cpeRouteNoReasons => 'Nothing needs a check: ROSA 1–4 with no red flag, photo issue or exercise caution.';
+
+  @override
+  String get cpeRouteSourceRedFlag => 'Red flag';
+
+  @override
+  String get cpeRouteSourceScan => 'Photos';
+
+  @override
+  String get cpeRouteSourceExercise => 'Exercises';
+
+  @override
+  String get cpeRouteSourceRosa => 'ROSA';
+
+  @override
+  String get cpeRouteSourcePolicy => 'Policy';
+
+  @override
+  String get cpeRouteSourceEmployee => 'Employee';
+
+  @override
+  String get cpeRouteReasonRedFlag => 'A red-flag answer was positive: exercises were stopped and the healthcare advice was shown straight away.';
+
+  @override
+  String get cpeRouteReasonPhotosOnly => 'Photos-only assessment: the ergonomist answers the workstation questions.';
+
+  @override
+  String get cpeRouteReasonExercise => 'The exercise plan asks for a CPE check (pain of 4/10 or more, nerve symptoms, or pain lasting 6 weeks or longer).';
+
+  @override
+  String get cpeRouteReasonTier4 => 'ROSA 7–10 (Tier 4, Very High).';
+
+  @override
+  String get cpeRouteReasonTier3 => 'ROSA 5–6 (Tier 3, High).';
+
+  @override
+  String get cpeRouteReasonRosaMissing => 'No ROSA score was recorded, so the assessment can\'t be released without a review.';
+
+  @override
+  String get cpeRouteReasonAuditRateNotSet => 'No audit rate is set for this company, so every assessment still needs a signature.';
+
+  @override
+  String get cpeRouteReasonEmployeeRequested => 'The employee asked for a CPE review.';
+
+  @override
+  String get cpeQueueAll => 'All';
+
+  @override
+  String get cpeQueueRequired => 'Needs signature';
+
+  @override
+  String get cpeQueuePriority => 'Priority';
+
+  @override
+  String get cpeQueueReleased => 'Released';
+
+  @override
+  String get cpeQueueAudit => 'Audit sample';
+
+  @override
+  String get cpeQueueEmpty => 'No assessments in this view.';
 }

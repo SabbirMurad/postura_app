@@ -2804,4 +2804,171 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get notificationsLoadError => 'Deine Benachrichtigungen konnten nicht geladen werden. Zieh nach unten, um es erneut zu versuchen.';
+
+  @override
+  String get cpeRevReleasedTitle => 'Ohne fachliche Prüfung freigegeben';
+
+  @override
+  String get cpeRevReleasedBody => 'Dein Ergebnis zeigt ein geringes Risiko. Es wurde deshalb ohne Prüfung durch einen zertifizierten Ergonomen (CPE) freigegeben.';
+
+  @override
+  String get cpeRevRequestButton => 'Fachliche Prüfung anfordern';
+
+  @override
+  String get cpeRevRequestDialogTitle => 'Fachliche Prüfung anfordern?';
+
+  @override
+  String get cpeRevRequestDialogBody => 'Ein zertifizierter Ergonom (CPE) prüft diese Bewertung. Dein Ergebnis und deine Übungen bleiben in der Zwischenzeit verfügbar.';
+
+  @override
+  String get cpeRevRequestConfirm => 'Anfrage senden';
+
+  @override
+  String get cpeRevRequestSent => 'Anfrage gesendet. Ein CPE prüft diese Bewertung.';
+
+  @override
+  String get cpeRevRequestFailed => 'Deine Anfrage konnte nicht gesendet werden. Bitte versuche es erneut.';
+
+  @override
+  String get cpeRevAlreadyInReview => 'Diese Bewertung wurde bereits geprüft oder wartet auf einen CPE.';
+
+  @override
+  String get cpeRevRequestedTitle => 'Fachliche Prüfung angefordert';
+
+  @override
+  String cpeRevRequestedBody(String date) {
+    return 'Du hast am $date eine fachliche Prüfung angefordert. Ein CPE prüft diese Bewertung.';
+  }
+
+  @override
+  String get cpeRevPdfLabel => 'Fachliche Prüfung';
+
+  @override
+  String get cpeRevPdfReleased => 'Ohne Prüfung freigegeben (geringes Risiko)';
+
+  @override
+  String cpeRevPdfRequested(String date) {
+    return 'Angefordert am $date';
+  }
+
+  @override
+  String get cpeRouteNoSignature => 'Keine Unterschrift nötig';
+
+  @override
+  String get cpeRouteChipPriority => 'Priorität';
+
+  @override
+  String get cpeRouteChipAudit => 'Audit-Stichprobe';
+
+  @override
+  String get cpeRouteChipEmployeeAsked => 'Prüfung vom Mitarbeiter angefordert';
+
+  @override
+  String get cpeRouteChipShadowRelease => 'Schattenmodus: würde freigegeben';
+
+  @override
+  String get cpeRouteSectionTitle => 'Prüfweg';
+
+  @override
+  String get cpeRouteHealthAdvice => 'Gesundheitshinweis angezeigt, CPE sieht es zuerst';
+
+  @override
+  String get cpeRoutePriority => 'Vorrangige CPE-Prüfung';
+
+  @override
+  String get cpeRouteReview => 'CPE-Prüfung';
+
+  @override
+  String get cpeRouteAutoRelease => 'Ohne Unterschrift freigegeben';
+
+  @override
+  String get cpeRouteAutoReleaseShadow => 'Würde ohne Unterschrift freigegeben';
+
+  @override
+  String get cpeRouteShadowNote => 'Schattenmodus: nur für Prüfer sichtbar. Jede Bewertung wird weiterhin unterschrieben.';
+
+  @override
+  String get cpeRouteSignatureNow => 'Deine Unterschrift ist nötig.';
+
+  @override
+  String get cpeRouteNoSignatureNow => 'Keine Unterschrift nötig. Du kannst die Bewertung trotzdem prüfen.';
+
+  @override
+  String get cpeRouteAuditSelected => 'Für die Audit-Stichprobe ausgewählt.';
+
+  @override
+  String cpeRouteAuditSelectedRate(String rate) {
+    return 'Für die Audit-Stichprobe ausgewählt ($rate % der freigegebenen Bewertungen).';
+  }
+
+  @override
+  String cpeRouteEmployeeRequested(String date) {
+    return 'Der Mitarbeiter hat am $date eine Prüfung angefordert.';
+  }
+
+  @override
+  String get cpeRouteReasonsTitle => 'Gründe';
+
+  @override
+  String get cpeRouteNoReasons => 'Nichts zu prüfen: ROSA 1–4 ohne Red Flag, Fotoproblem oder Übungshinweis.';
+
+  @override
+  String get cpeRouteSourceRedFlag => 'Red Flag';
+
+  @override
+  String get cpeRouteSourceScan => 'Fotos';
+
+  @override
+  String get cpeRouteSourceExercise => 'Übungen';
+
+  @override
+  String get cpeRouteSourceRosa => 'ROSA';
+
+  @override
+  String get cpeRouteSourcePolicy => 'Richtlinie';
+
+  @override
+  String get cpeRouteSourceEmployee => 'Mitarbeiter';
+
+  @override
+  String get cpeRouteReasonRedFlag => 'Eine Red-Flag-Antwort war positiv: Die Übungen wurden gestoppt und der Gesundheitshinweis wurde sofort angezeigt.';
+
+  @override
+  String get cpeRouteReasonPhotosOnly => 'Bewertung nur mit Fotos: Der Ergonom beantwortet die Arbeitsplatzfragen.';
+
+  @override
+  String get cpeRouteReasonExercise => 'Der Übungsplan verlangt eine CPE-Prüfung (Schmerz ab 4/10, Nervensymptome oder Schmerzen seit 6 Wochen oder länger).';
+
+  @override
+  String get cpeRouteReasonTier4 => 'ROSA 7–10 (Stufe 4, sehr hoch).';
+
+  @override
+  String get cpeRouteReasonTier3 => 'ROSA 5–6 (Stufe 3, hoch).';
+
+  @override
+  String get cpeRouteReasonRosaMissing => 'Es wurde kein ROSA-Wert erfasst, daher kann die Bewertung nicht ohne Prüfung freigegeben werden.';
+
+  @override
+  String get cpeRouteReasonAuditRateNotSet => 'Für dieses Unternehmen ist keine Audit-Quote festgelegt, daher braucht jede Bewertung weiterhin eine Unterschrift.';
+
+  @override
+  String get cpeRouteReasonEmployeeRequested => 'Der Mitarbeiter hat eine CPE-Prüfung angefordert.';
+
+  @override
+  String get cpeQueueAll => 'Alle';
+
+  @override
+  String get cpeQueueRequired => 'Unterschrift nötig';
+
+  @override
+  String get cpeQueuePriority => 'Priorität';
+
+  @override
+  String get cpeQueueReleased => 'Freigegeben';
+
+  @override
+  String get cpeQueueAudit => 'Audit-Stichprobe';
+
+  @override
+  String get cpeQueueEmpty => 'Keine Bewertungen in dieser Ansicht.';
 }

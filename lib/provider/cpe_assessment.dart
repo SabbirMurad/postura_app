@@ -19,6 +19,7 @@ import 'package:posture_detector_app/models/assessment/workstation_answers.dart'
 import 'package:posture_detector_app/models/analysis/analysis_report.dart'
     show ActionReportV13;
 import 'package:posture_detector_app/models/analysis/review_flag.dart';
+import 'package:posture_detector_app/models/analysis/cpe_review.dart';
 
 // ─────────────────────────────────────────
 // Models
@@ -214,6 +215,11 @@ class CpeAssessmentState {
   /// photo readings); empty when there is nothing to check.
   final List<ReviewFlag> reviewFlags;
 
+  /// Selective CPE review: whether a signature is needed now, the queue and
+  /// the stored route with its reasons. Empty for companies where every
+  /// assessment is signed. A released case can still be reviewed normally.
+  final ReviewRouting routing;
+
   const CpeAssessmentState({
     this.isLoading = true,
     this.isSubmitting = false,
@@ -245,6 +251,7 @@ class CpeAssessmentState {
     this.redFlagPositive = false,
     this.recoveryAnswers = const [],
     this.reviewFlags = const [],
+    this.routing = const ReviewRouting(),
   });
 
   double get compliancePercent => (compliance / 100.0).clamp(0.0, 1.0);
@@ -347,6 +354,7 @@ class CpeAssessmentState {
     redFlagPositive: redFlagPositive,
     recoveryAnswers: recoveryAnswers,
     reviewFlags: reviewFlags,
+    routing: routing,
   );
 }
 
@@ -471,6 +479,7 @@ class CpeAssessmentNotifier
           (d['yellow_flag_answers'] as Map?)?.cast<String, dynamic>(),
         ),
         reviewFlags: ReviewFlag.listFromJson(d['review_flags']),
+        routing: ReviewRouting.fromJson(d),
       );
     } catch (e) {
       final loc = AppLocalizations.of(scaffoldMessengerKey.currentContext!)!;

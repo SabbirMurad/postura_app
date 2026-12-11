@@ -1,4 +1,5 @@
 import 'package:posture_detector_app/constants/credential.dart';
+import 'package:posture_detector_app/models/analysis/cpe_review.dart';
 import 'package:posture_detector_app/models/analysis/rosa_revision.dart';
 import 'package:posture_detector_app/models/analysis/rosa_score.dart';
 import 'package:posture_detector_app/utils/l10n.dart';
@@ -58,6 +59,15 @@ class AnalysisReport {
   /// ergonomist has reviewed it yet: the result may still change.
   final bool provisional;
 
+  /// The scan this report belongs to (`scan_id`); '' for reports cached
+  /// before the app stored it.
+  final String scanId;
+
+  /// Selective CPE review: released without a CPE signature, and whether the
+  /// employee can still ask for one. Null when the server doesn't send it
+  /// (companies where every assessment is signed).
+  final EmployeeCpeReview? cpeReview;
+
   AnalysisReport({
     required this.workPattern,
     required this.bodyRegionRisks,
@@ -77,6 +87,8 @@ class AnalysisReport {
     this.createdAt,
     this.status = 'completed',
     this.provisional = false,
+    this.scanId = '',
+    this.cpeReview,
   });
 
   bool get chronicityElevated => chronicityLevel == 'Elevated';
@@ -137,8 +149,35 @@ class AnalysisReport {
       )?.toLocal(),
       status: json['status'] as String? ?? 'completed',
       provisional: json['provisional'] == true,
+      scanId: json['scan_id'] is String ? json['scan_id'] as String : '',
+      cpeReview: EmployeeCpeReview.fromJson(json['cpe_review']),
     );
   }
+
+  /// The same report with a new selective-review state (after the employee
+  /// asked for a review).
+  AnalysisReport withCpeReview(EmployeeCpeReview? review) => AnalysisReport(
+    workPattern: workPattern,
+    bodyRegionRisks: bodyRegionRisks,
+    corrections: corrections,
+    exercises: exercises,
+    equipment: equipment,
+    equipmentExcelUrl: equipmentExcelUrl,
+    rosaScore: rosaScore,
+    rosaRevision: rosaRevision,
+    symptoms: symptoms,
+    painIntensities: painIntensities,
+    painDuration: painDuration,
+    chronicityLevel: chronicityLevel,
+    heightCm: heightCm,
+    supplementalCpeFindings: supplementalCpeFindings,
+    actionReportV13: actionReportV13,
+    createdAt: createdAt,
+    status: status,
+    provisional: provisional,
+    scanId: scanId,
+    cpeReview: review,
+  );
 
   Map<String, dynamic> toJson() => {
     'body_region_risks': bodyRegionRisks.toJson(),
@@ -159,6 +198,8 @@ class AnalysisReport {
     'created_at': createdAt?.toUtc().toIso8601String(),
     'status': status,
     'provisional': provisional,
+    'scan_id': scanId,
+    'cpe_review': cpeReview?.toJson(),
   };
 }
 

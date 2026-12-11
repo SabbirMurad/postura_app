@@ -5492,6 +5492,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t load your notifications. Pull down to try again.'**
   String get notificationsLoadError;
+
+  /// Employee result: selective CPE review released this low-risk assessment without a CPE signature (card title)
+  ///
+  /// In en, this message translates to:
+  /// **'Released without a professional review'**
+  String get cpeRevReleasedTitle;
+
+  /// Employee result: explanation under the 'released without a professional review' title
+  ///
+  /// In en, this message translates to:
+  /// **'Your result is low risk, so it was released without a review by a certified ergonomist (CPE).'**
+  String get cpeRevReleasedBody;
+
+  /// Employee result: button to ask a CPE to review a released assessment
+  ///
+  /// In en, this message translates to:
+  /// **'Request a professional review'**
+  String get cpeRevRequestButton;
+
+  /// Confirm dialog title before asking for a CPE review
+  ///
+  /// In en, this message translates to:
+  /// **'Request a professional review?'**
+  String get cpeRevRequestDialogTitle;
+
+  /// Confirm dialog body before asking for a CPE review
+  ///
+  /// In en, this message translates to:
+  /// **'A certified ergonomist (CPE) will check this assessment. Your result and exercises stay available in the meantime.'**
+  String get cpeRevRequestDialogBody;
+
+  /// Confirm dialog button that sends the review request
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get cpeRevRequestConfirm;
+
+  /// Toast after the review request was sent
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. A CPE will review this assessment.'**
+  String get cpeRevRequestSent;
+
+  /// Toast when the review request failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send your request. Please try again.'**
+  String get cpeRevRequestFailed;
+
+  /// Toast when the server says the assessment is already reviewed or in the CPE queue
+  ///
+  /// In en, this message translates to:
+  /// **'This assessment has already been reviewed or is waiting for a CPE.'**
+  String get cpeRevAlreadyInReview;
+
+  /// Employee result: card title after the employee asked for a CPE review
+  ///
+  /// In en, this message translates to:
+  /// **'Professional review requested'**
+  String get cpeRevRequestedTitle;
+
+  /// Employee result: card body after the employee asked for a CPE review
+  ///
+  /// In en, this message translates to:
+  /// **'You asked for a professional review on {date}; a CPE will check this assessment.'**
+  String cpeRevRequestedBody(String date);
+
+  /// Exported PDF header row label: selective CPE review status
+  ///
+  /// In en, this message translates to:
+  /// **'Professional review'**
+  String get cpeRevPdfLabel;
+
+  /// Exported PDF header row value: released without a CPE review
+  ///
+  /// In en, this message translates to:
+  /// **'Released without review (low risk)'**
+  String get cpeRevPdfReleased;
+
+  /// Exported PDF header row value: the employee asked for a CPE review on a date
+  ///
+  /// In en, this message translates to:
+  /// **'Requested on {date}'**
+  String cpeRevPdfRequested(String date);
+
+  /// Ergonomist list row chip: selective review released this assessment, so no signature is needed (shown instead of Pending)
+  ///
+  /// In en, this message translates to:
+  /// **'No signature needed'**
+  String get cpeRouteNoSignature;
+
+  /// Ergonomist list row chip: first in the review queue (red flag or ROSA 7-10)
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get cpeRouteChipPriority;
+
+  /// Ergonomist list row chip: a released assessment picked at random for the audit
+  ///
+  /// In en, this message translates to:
+  /// **'Audit sample'**
+  String get cpeRouteChipAudit;
+
+  /// Ergonomist list row chip: the employee asked for a CPE review
+  ///
+  /// In en, this message translates to:
+  /// **'Employee asked for review'**
+  String get cpeRouteChipEmployeeAsked;
+
+  /// Ergonomist list row chip: in shadow mode the router would have released this assessment without a signature
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow: would be released'**
+  String get cpeRouteChipShadowRelease;
+
+  /// Ergonomist assessment detail: section title for the selective-review routing decision
+  ///
+  /// In en, this message translates to:
+  /// **'Review route'**
+  String get cpeRouteSectionTitle;
+
+  /// Review route title: positive red flag
+  ///
+  /// In en, this message translates to:
+  /// **'Health advice shown, CPE sees it first'**
+  String get cpeRouteHealthAdvice;
+
+  /// Review route title: Tier 4, first in the queue
+  ///
+  /// In en, this message translates to:
+  /// **'Priority CPE review'**
+  String get cpeRoutePriority;
+
+  /// Review route title: normal CPE review
+  ///
+  /// In en, this message translates to:
+  /// **'CPE review'**
+  String get cpeRouteReview;
+
+  /// Review route title: low risk, released without a CPE signature
+  ///
+  /// In en, this message translates to:
+  /// **'Released without a signature'**
+  String get cpeRouteAutoRelease;
+
+  /// Review route title in shadow mode: the router would release it without a signature
+  ///
+  /// In en, this message translates to:
+  /// **'Would be released without a signature'**
+  String get cpeRouteAutoReleaseShadow;
+
+  /// Review route section: note when the company is in shadow mode
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow mode: shown to reviewers only. Every assessment is still signed.'**
+  String get cpeRouteShadowNote;
+
+  /// Review route section: a CPE signature is needed now
+  ///
+  /// In en, this message translates to:
+  /// **'Your signature is needed.'**
+  String get cpeRouteSignatureNow;
+
+  /// Review route section: released, no signature needed, but the ergonomist may still review it
+  ///
+  /// In en, this message translates to:
+  /// **'No signature needed. You can still review it.'**
+  String get cpeRouteNoSignatureNow;
+
+  /// Review route section: picked at random for the audit (no rate known)
+  ///
+  /// In en, this message translates to:
+  /// **'Picked for the audit sample.'**
+  String get cpeRouteAuditSelected;
+
+  /// Review route section: picked at random for the audit; rate is a percentage number such as 10
+  ///
+  /// In en, this message translates to:
+  /// **'Picked for the audit sample ({rate}% of released assessments).'**
+  String cpeRouteAuditSelectedRate(String rate);
+
+  /// Review route section: when the employee asked for a CPE review
+  ///
+  /// In en, this message translates to:
+  /// **'The employee asked for a review on {date}.'**
+  String cpeRouteEmployeeRequested(String date);
+
+  /// Review route section: heading above the list of routing reasons
+  ///
+  /// In en, this message translates to:
+  /// **'Reasons'**
+  String get cpeRouteReasonsTitle;
+
+  /// Review route section: shown when the route has no reasons (low risk)
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing needs a check: ROSA 1–4 with no red flag, photo issue or exercise caution.'**
+  String get cpeRouteNoReasons;
+
+  /// Routing reason source label
+  ///
+  /// In en, this message translates to:
+  /// **'Red flag'**
+  String get cpeRouteSourceRedFlag;
+
+  /// Routing reason source label: the scan photos
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get cpeRouteSourceScan;
+
+  /// Routing reason source label
+  ///
+  /// In en, this message translates to:
+  /// **'Exercises'**
+  String get cpeRouteSourceExercise;
+
+  /// Routing reason source label
+  ///
+  /// In en, this message translates to:
+  /// **'ROSA'**
+  String get cpeRouteSourceRosa;
+
+  /// Routing reason source label: company/system policy
+  ///
+  /// In en, this message translates to:
+  /// **'Policy'**
+  String get cpeRouteSourcePolicy;
+
+  /// Routing reason source label
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get cpeRouteSourceEmployee;
+
+  /// Routing reason RED_FLAG_POSITIVE
+  ///
+  /// In en, this message translates to:
+  /// **'A red-flag answer was positive: exercises were stopped and the healthcare advice was shown straight away.'**
+  String get cpeRouteReasonRedFlag;
+
+  /// Routing reason PHOTOS_ONLY
+  ///
+  /// In en, this message translates to:
+  /// **'Photos-only assessment: the ergonomist answers the workstation questions.'**
+  String get cpeRouteReasonPhotosOnly;
+
+  /// Routing reason EXERCISE_NEEDS_CPE_REVIEW
+  ///
+  /// In en, this message translates to:
+  /// **'The exercise plan asks for a CPE check (pain of 4/10 or more, nerve symptoms, or pain lasting 6 weeks or longer).'**
+  String get cpeRouteReasonExercise;
+
+  /// Routing reason TIER_4_VERY_HIGH
+  ///
+  /// In en, this message translates to:
+  /// **'ROSA 7–10 (Tier 4, Very High).'**
+  String get cpeRouteReasonTier4;
+
+  /// Routing reason TIER_3_HIGH
+  ///
+  /// In en, this message translates to:
+  /// **'ROSA 5–6 (Tier 3, High).'**
+  String get cpeRouteReasonTier3;
+
+  /// Routing reason ROSA_SCORE_MISSING
+  ///
+  /// In en, this message translates to:
+  /// **'No ROSA score was recorded, so the assessment can\'t be released without a review.'**
+  String get cpeRouteReasonRosaMissing;
+
+  /// Routing reason AUDIT_RATE_NOT_SET
+  ///
+  /// In en, this message translates to:
+  /// **'No audit rate is set for this company, so every assessment still needs a signature.'**
+  String get cpeRouteReasonAuditRateNotSet;
+
+  /// Routing reason EMPLOYEE_REQUESTED_REVIEW
+  ///
+  /// In en, this message translates to:
+  /// **'The employee asked for a CPE review.'**
+  String get cpeRouteReasonEmployeeRequested;
+
+  /// CPE home queue filter chip: every assessment
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get cpeQueueAll;
+
+  /// CPE home queue filter chip: assessments that need the CPE's signature (priority + review)
+  ///
+  /// In en, this message translates to:
+  /// **'Needs signature'**
+  String get cpeQueueRequired;
+
+  /// CPE home queue filter chip: red flag or ROSA 7-10
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get cpeQueuePriority;
+
+  /// CPE home queue filter chip: released without a signature (including the audit sample)
+  ///
+  /// In en, this message translates to:
+  /// **'Released'**
+  String get cpeQueueReleased;
+
+  /// CPE home queue filter chip: random audit sample of released assessments
+  ///
+  /// In en, this message translates to:
+  /// **'Audit sample'**
+  String get cpeQueueAudit;
+
+  /// CPE home: the selected queue filter has no assessments
+  ///
+  /// In en, this message translates to:
+  /// **'No assessments in this view.'**
+  String get cpeQueueEmpty;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

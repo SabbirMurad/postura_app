@@ -7,6 +7,7 @@ import 'package:posture_detector_app/routes.dart';
 import 'package:posture_detector_app/provider/cpe_home.dart';
 import 'package:posture_detector_app/provider/author.dart';
 import 'package:posture_detector_app/view/cpe/widgets/cpe_home_header.dart';
+import 'package:posture_detector_app/view/cpe/widgets/cpe_queue_filter.dart';
 import 'package:posture_detector_app/view/cpe/widgets/patient_compliance_card.dart';
 
 class HomeScreenCPE extends ConsumerWidget {
@@ -37,6 +38,19 @@ class HomeScreenCPE extends ConsumerWidget {
                 SizedBox(height: 48.h),
 
               SizedBox(height: 24.h),
+              // Review-queue filter, for companies that route assessments
+              // (shadow or selective review). Stays while a filter is on so
+              // it can be cleared even if the company switches back.
+              if ((homeState.company?.usesRouting ?? false) ||
+                  homeState.queue != CpeQueue.all) ...[
+                CpeQueueFilter(
+                  selected: homeState.queue,
+                  onSelected: (queue) => ref
+                      .read(cpeHomeNotifierProvider.notifier)
+                      .setQueue(queue),
+                ),
+                SizedBox(height: 16.h),
+              ],
               Expanded(child: _buildBody(context, ref, homeState, loc)),
               SizedBox(height: 16.h),
             ],
@@ -80,7 +94,7 @@ class HomeScreenCPE extends ConsumerWidget {
     if (state.scanList.isEmpty) {
       return Center(
         child: Text(
-          loc.noPatientsFound,
+          state.queue == CpeQueue.all ? loc.noPatientsFound : loc.cpeQueueEmpty,
           style: TextStyle(fontSize: 14.sp, color: const Color(0xFF8A8FA3)),
         ),
       );

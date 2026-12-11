@@ -39,6 +39,7 @@ class PatientComplianceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
     final status = statusFromReview(scan.reviewStatus);
+    final routing = scan.routing;
     final details = [
       scan.employeeId,
       scan.deskLocation,
@@ -114,8 +115,42 @@ class PatientComplianceCard extends StatelessWidget {
                         color: AppColors.primaryColor,
                         icon: Icons.edit_note_rounded,
                       )
+                    // Selective review released it: still PENDING on the
+                    // server, but no signature is needed.
+                    else if (scan.noSignatureNeeded)
+                      _Chip(
+                        label: loc.cpeRouteNoSignature,
+                        color: AppColors.green,
+                        icon: Icons.verified_outlined,
+                      )
                     else
                       _StatusChip(status: status),
+                    if (scan.reviewStatus == 'PENDING') ...[
+                      if (routing.isPriorityQueue)
+                        _Chip(
+                          label: loc.cpeRouteChipPriority,
+                          color: const Color(0xFFE53935),
+                          icon: Icons.priority_high_rounded,
+                        ),
+                      if (routing.isAuditSample)
+                        _Chip(
+                          label: loc.cpeRouteChipAudit,
+                          color: const Color(0xFF7C4DFF),
+                          icon: Icons.fact_check_outlined,
+                        ),
+                      if (routing.employeeRequestedReview)
+                        _Chip(
+                          label: loc.cpeRouteChipEmployeeAsked,
+                          color: AppColors.primaryColor,
+                          icon: Icons.record_voice_over_outlined,
+                        ),
+                      if (routing.shadowWouldRelease)
+                        _Chip(
+                          label: loc.cpeRouteChipShadowRelease,
+                          color: const Color(0xFF5B6B82),
+                          icon: Icons.visibility_outlined,
+                        ),
+                    ],
                     // Photo readings the server asks the ergonomist to check.
                     if (scan.reviewFlagCount > 0)
                       ReviewFlagBadge(count: scan.reviewFlagCount),

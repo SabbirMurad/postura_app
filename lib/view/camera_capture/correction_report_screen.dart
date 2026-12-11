@@ -11,6 +11,7 @@ import 'package:posture_detector_app/provider/report.dart';
 
 import 'package:posture_detector_app/common/widgets/awaiting_ergonomist_card.dart';
 import 'package:posture_detector_app/common/widgets/provisional_result_card.dart';
+import 'package:posture_detector_app/common/widgets/cpe_review_status_card.dart';
 import 'package:posture_detector_app/common/widgets/bottom_button.dart';
 import 'package:posture_detector_app/common/widgets/expansion_container.dart';
 
@@ -48,6 +49,15 @@ class CorrectionReportScreenBusiness extends ConsumerWidget {
                 if (!awaiting &&
                     (reportState.analysisReport?.provisional ?? false)) ...[
                   const ProvisionalResultCard(),
+                  SizedBox(height: 14.h),
+                ],
+                if (!awaiting &&
+                    CpeReviewStatusCard.shows(
+                      reportState.analysisReport?.cpeReview,
+                    )) ...[
+                  CpeReviewStatusCard(
+                    review: reportState.analysisReport?.cpeReview,
+                  ),
                   SizedBox(height: 14.h),
                 ],
                 if (awaiting)

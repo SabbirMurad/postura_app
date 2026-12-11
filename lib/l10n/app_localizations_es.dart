@@ -2804,4 +2804,171 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get notificationsLoadError => 'No se han podido cargar tus notificaciones. Desliza hacia abajo para volver a intentarlo.';
+
+  @override
+  String get cpeRevReleasedTitle => 'Publicado sin revisión profesional';
+
+  @override
+  String get cpeRevReleasedBody => 'Tu resultado es de bajo riesgo, por lo que se publicó sin la revisión de un ergónomo certificado (CPE).';
+
+  @override
+  String get cpeRevRequestButton => 'Solicitar una revisión profesional';
+
+  @override
+  String get cpeRevRequestDialogTitle => '¿Solicitar una revisión profesional?';
+
+  @override
+  String get cpeRevRequestDialogBody => 'Un ergónomo certificado (CPE) revisará esta evaluación. Mientras tanto, tu resultado y tus ejercicios siguen disponibles.';
+
+  @override
+  String get cpeRevRequestConfirm => 'Enviar solicitud';
+
+  @override
+  String get cpeRevRequestSent => 'Solicitud enviada. Un CPE revisará esta evaluación.';
+
+  @override
+  String get cpeRevRequestFailed => 'No se pudo enviar tu solicitud. Inténtalo de nuevo.';
+
+  @override
+  String get cpeRevAlreadyInReview => 'Esta evaluación ya se ha revisado o está pendiente de un CPE.';
+
+  @override
+  String get cpeRevRequestedTitle => 'Revisión profesional solicitada';
+
+  @override
+  String cpeRevRequestedBody(String date) {
+    return 'Solicitaste una revisión profesional el $date; un CPE revisará esta evaluación.';
+  }
+
+  @override
+  String get cpeRevPdfLabel => 'Revisión profesional';
+
+  @override
+  String get cpeRevPdfReleased => 'Publicado sin revisión (bajo riesgo)';
+
+  @override
+  String cpeRevPdfRequested(String date) {
+    return 'Solicitada el $date';
+  }
+
+  @override
+  String get cpeRouteNoSignature => 'No requiere firma';
+
+  @override
+  String get cpeRouteChipPriority => 'Prioridad';
+
+  @override
+  String get cpeRouteChipAudit => 'Muestra de auditoría';
+
+  @override
+  String get cpeRouteChipEmployeeAsked => 'El empleado pidió revisión';
+
+  @override
+  String get cpeRouteChipShadowRelease => 'Modo sombra: se publicaría';
+
+  @override
+  String get cpeRouteSectionTitle => 'Ruta de revisión';
+
+  @override
+  String get cpeRouteHealthAdvice => 'Consejo de salud mostrado, el CPE lo ve primero';
+
+  @override
+  String get cpeRoutePriority => 'Revisión CPE prioritaria';
+
+  @override
+  String get cpeRouteReview => 'Revisión CPE';
+
+  @override
+  String get cpeRouteAutoRelease => 'Publicado sin firma';
+
+  @override
+  String get cpeRouteAutoReleaseShadow => 'Se publicaría sin firma';
+
+  @override
+  String get cpeRouteShadowNote => 'Modo sombra: solo lo ven los revisores. Todas las evaluaciones se siguen firmando.';
+
+  @override
+  String get cpeRouteSignatureNow => 'Se necesita tu firma.';
+
+  @override
+  String get cpeRouteNoSignatureNow => 'No requiere firma. Aun así puedes revisarla.';
+
+  @override
+  String get cpeRouteAuditSelected => 'Seleccionada para la muestra de auditoría.';
+
+  @override
+  String cpeRouteAuditSelectedRate(String rate) {
+    return 'Seleccionada para la muestra de auditoría ($rate % de las evaluaciones publicadas).';
+  }
+
+  @override
+  String cpeRouteEmployeeRequested(String date) {
+    return 'El empleado pidió una revisión el $date.';
+  }
+
+  @override
+  String get cpeRouteReasonsTitle => 'Motivos';
+
+  @override
+  String get cpeRouteNoReasons => 'Nada que revisar: ROSA 1–4 sin señal de alarma, problema con las fotos ni precaución en los ejercicios.';
+
+  @override
+  String get cpeRouteSourceRedFlag => 'Señal de alarma';
+
+  @override
+  String get cpeRouteSourceScan => 'Fotos';
+
+  @override
+  String get cpeRouteSourceExercise => 'Ejercicios';
+
+  @override
+  String get cpeRouteSourceRosa => 'ROSA';
+
+  @override
+  String get cpeRouteSourcePolicy => 'Política';
+
+  @override
+  String get cpeRouteSourceEmployee => 'Empleado';
+
+  @override
+  String get cpeRouteReasonRedFlag => 'Una respuesta de señal de alarma fue positiva: se detuvieron los ejercicios y se mostró el consejo de salud de inmediato.';
+
+  @override
+  String get cpeRouteReasonPhotosOnly => 'Evaluación solo con fotos: el ergónomo responde las preguntas del puesto de trabajo.';
+
+  @override
+  String get cpeRouteReasonExercise => 'El plan de ejercicios pide una revisión del CPE (dolor de 4/10 o más, síntomas nerviosos o dolor de 6 semanas o más).';
+
+  @override
+  String get cpeRouteReasonTier4 => 'ROSA 7–10 (nivel 4, muy alto).';
+
+  @override
+  String get cpeRouteReasonTier3 => 'ROSA 5–6 (nivel 3, alto).';
+
+  @override
+  String get cpeRouteReasonRosaMissing => 'No se registró ninguna puntuación ROSA, por lo que la evaluación no puede publicarse sin revisión.';
+
+  @override
+  String get cpeRouteReasonAuditRateNotSet => 'Esta empresa no tiene una tasa de auditoría definida, así que todas las evaluaciones siguen necesitando firma.';
+
+  @override
+  String get cpeRouteReasonEmployeeRequested => 'El empleado pidió una revisión del CPE.';
+
+  @override
+  String get cpeQueueAll => 'Todas';
+
+  @override
+  String get cpeQueueRequired => 'Requiere firma';
+
+  @override
+  String get cpeQueuePriority => 'Prioridad';
+
+  @override
+  String get cpeQueueReleased => 'Liberadas';
+
+  @override
+  String get cpeQueueAudit => 'Muestra de auditoría';
+
+  @override
+  String get cpeQueueEmpty => 'No hay evaluaciones en esta vista.';
 }

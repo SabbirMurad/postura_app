@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'package:posture_detector_app/view/exercises/widgets/exercise_intro.dart';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -110,6 +111,9 @@ class AssessmentReportPdf {
         [l10n.rptPdfAssessmentDate, _formatDate(_report.createdAt!)],
       if (_report.heightCm != null && _report.heightCm! > 0)
         [l10n.rptPdfHeight, '${_report.heightCm!.round()} cm'],
+      // Selective CPE review; only for companies that send it.
+      if (professionalReviewLine(_report) case final line?)
+        [l10n.cpeRevPdfLabel, line],
     ];
     return [
       pw.Text(
@@ -707,6 +711,20 @@ class AssessmentReportPdf {
     'Nov',
     'Dec',
   ];
+
+  /// "Released without review (low risk)" / "Requested on {date}", or null
+  /// when the report carries no selective-review state.
+  @visibleForTesting
+  static String? professionalReviewLine(AnalysisReport report) {
+    final review = report.cpeReview;
+    if (review == null) return null;
+    final requestedAt = DateTime.tryParse(review.reviewRequestedAt ?? '');
+    if (requestedAt != null) {
+      return l10n.cpeRevPdfRequested(_formatDate(requestedAt.toLocal()));
+    }
+    if (review.releasedWithoutReview) return l10n.cpeRevPdfReleased;
+    return null;
+  }
 
   static String _formatDate(DateTime d) {
     final hh = d.hour.toString().padLeft(2, '0');

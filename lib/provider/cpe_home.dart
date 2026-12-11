@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:posture_detector_app/models/analysis/cpe_review.dart';
 import 'package:posture_detector_app/services/network/custom_http.dart';
 
 // ─────────────────────────────────────────
@@ -9,17 +10,29 @@ class CpeCompany {
   final String name;
   final String companyCode;
 
+  /// ALL | SHADOW | SELECTIVE (`cpe_routing_mode`); ALL when the server
+  /// doesn't send it.
+  final String routingMode;
+
   const CpeCompany({
     required this.id,
     required this.name,
     required this.companyCode,
+    this.routingMode = 'ALL',
   });
+
+  /// The company routes assessments (shadow or selective review), so the
+  /// review-queue filter means something.
+  bool get usesRouting => routingMode == 'SHADOW' || routingMode == 'SELECTIVE';
 
   factory CpeCompany.fromJson(Map<String, dynamic> json) {
     return CpeCompany(
       id: '${json['id'] ?? ''}',
       name: json['name'] ?? '',
       companyCode: json['company_code'] ?? '',
+      routingMode: json['cpe_routing_mode'] is String
+          ? json['cpe_routing_mode'] as String
+          : 'ALL',
     );
   }
 }
@@ -50,6 +63,11 @@ class ScanItem {
   /// Flags that ask the ergonomist to check this scan (`review_flag_count`).
   final int reviewFlagCount;
 
+  /// Selective CPE review fields (review_required, review_queue,
+  /// released_without_review, case_route); empty for companies where every
+  /// assessment is signed.
+  final ReviewRouting routing;
+
   const ScanItem({
     required this.scanId,
     required this.assessmentId,
@@ -68,6 +86,7 @@ class ScanItem {
     required this.createdAt,
     this.rosaFinal,
     this.reviewFlagCount = 0,
+    this.routing = const ReviewRouting(),
   });
 
   factory ScanItem.fromJson(Map<String, dynamic> json) {
@@ -90,11 +109,42 @@ class ScanItem {
       createdAt: json['created_at'] ?? '',
       rosaFinal: (json['rosa_final'] as num?)?.toInt(),
       reviewFlagCount: (json['review_flag_count'] as num?)?.toInt() ?? 0,
+      routing: ReviewRouting.fromJson(json),
     );
   }
 
   int get compliance => riskScore.toInt();
-  bool get isPending => reviewStatus == 'PENDING';
+
+  /// Waiting for the ergonomist's signature. A case selective review
+  /// released (review_required == false) is still PENDING on the server but
+  /// needs no signature, so it isn't counted here.
+  bool get isPending => reviewStatus == 'PENDING' && routing.signatureNeeded;
+
+  /// PENDING, but released without a signature (selective review).
+  bool get noSignatureNeeded =>
+      reviewStatus == 'PENDING' && !routing.signatureNeeded;
+}
+
+/// Review-queue filter on the CPE home list (server `queue` parameter).
+enum CpeQueue {
+  all(null),
+
+  /// Needs the CPE's signature: priority + review.
+  required('required'),
+
+  /// Red flag or ROSA 7–10.
+  priority('priority'),
+
+  /// Released without a signature, audit sample included.
+  released('released'),
+
+  /// The random audit sample of released assessments.
+  audit('audit');
+
+  const CpeQueue(this.param);
+
+  /// Value of the `queue` query parameter; null sends none.
+  final String? param;
 }
 
 // ─────────────────────────────────────────
@@ -112,6 +162,9 @@ class CpeHomeState {
   final bool isLoadingMore;
   final String? error;
 
+  /// The review-queue filter in use.
+  final CpeQueue queue;
+
   const CpeHomeState({
     this.company,
     this.scanList = const [],
@@ -121,6 +174,7 @@ class CpeHomeState {
     this.isLoading = false,
     this.isLoadingMore = false,
     this.error,
+    this.queue = CpeQueue.all,
   });
 
   bool get hasMore => currentPage < totalPages;
@@ -130,6 +184,10 @@ class CpeHomeState {
 // Notifier
 // ─────────────────────────────────────────
 class CpeHomeNotifier extends Notifier<CpeHomeState> {
+  /// Bumped by every reload, so a slower earlier response (say, for the
+  /// previous queue filter) can't overwrite a newer one.
+  int _generation = 0;
+
   @override
   CpeHomeState build() {
     Future.microtask(fetchAssessmentList);
@@ -137,20 +195,24 @@ class CpeHomeNotifier extends Notifier<CpeHomeState> {
   }
 
   Future<void> fetchAssessmentList() async {
+    final generation = ++_generation;
     state = CpeHomeState(
+      queue: state.queue,
       company: state.company,
       scanList: state.scanList,
       isLoading: true,
     );
 
     final result = await CustomHttp.get(
-      endpoint: 'cpe/ergonomist/company/assessment-list?page=1',
+      endpoint: _endpoint(1),
       needAuth: true,
       showFloatingError: false,
     );
+    if (generation != _generation) return;
 
     if (result.error != null) {
       state = CpeHomeState(
+        queue: state.queue,
         company: state.company,
         scanList: state.scanList,
         isLoading: false,
@@ -162,6 +224,7 @@ class CpeHomeNotifier extends Notifier<CpeHomeState> {
     final data = result.data;
     if (data == null) {
       state = CpeHomeState(
+        queue: state.queue,
         company: state.company,
         scanList: state.scanList,
         isLoading: false,
@@ -184,6 +247,7 @@ class CpeHomeNotifier extends Notifier<CpeHomeState> {
           .toList();
 
       state = CpeHomeState(
+        queue: state.queue,
         company: company,
         scanList: scanList,
         totalCount: data['count'] ?? 0,
@@ -193,6 +257,7 @@ class CpeHomeNotifier extends Notifier<CpeHomeState> {
       );
     } catch (e) {
       state = CpeHomeState(
+        queue: state.queue,
         company: state.company,
         scanList: state.scanList,
         isLoading: false,
@@ -206,16 +271,16 @@ class CpeHomeNotifier extends Notifier<CpeHomeState> {
   Future<void> fetchNextPage() async {
     final s = state;
     if (s.isLoading || s.isLoadingMore || !s.hasMore) return;
+    final generation = _generation;
     state = _with(s, isLoadingMore: true);
 
     final result = await CustomHttp.get(
-      endpoint:
-          'cpe/ergonomist/company/assessment-list?page=${s.currentPage + 1}',
+      endpoint: _endpoint(s.currentPage + 1),
       needAuth: true,
       showFloatingError: false,
     );
     // A refresh started meanwhile replaced the list; drop this stale page.
-    if (!state.isLoadingMore) return;
+    if (!state.isLoadingMore || generation != _generation) return;
     final data = result.data;
     if (result.error != null || data == null) {
       state = _with(state, isLoadingMore: false);
@@ -229,6 +294,7 @@ class CpeHomeNotifier extends Notifier<CpeHomeState> {
           .map((e) => ScanItem.fromJson(Map<String, dynamic>.from(e)))
           .where((e) => !known.contains(e.scanId));
       state = CpeHomeState(
+        queue: state.queue,
         company: state.company,
         scanList: [...state.scanList, ...more],
         totalCount: data['count'] ?? state.totalCount,
@@ -240,8 +306,23 @@ class CpeHomeNotifier extends Notifier<CpeHomeState> {
     }
   }
 
+  String _endpoint(int page) {
+    final queue = state.queue.param;
+    return 'cpe/ergonomist/company/assessment-list?page=$page'
+        '${queue == null ? '' : '&queue=$queue'}';
+  }
+
+  /// Show one review queue; reloads the list from page 1 (tapping the
+  /// current queue again just reloads it).
+  Future<void> setQueue(CpeQueue queue) async {
+    if (queue == state.queue) return fetchAssessmentList();
+    state = CpeHomeState(company: state.company, queue: queue, isLoading: true);
+    await fetchAssessmentList();
+  }
+
   static CpeHomeState _with(CpeHomeState s, {required bool isLoadingMore}) =>
       CpeHomeState(
+        queue: s.queue,
         company: s.company,
         scanList: s.scanList,
         totalCount: s.totalCount,
