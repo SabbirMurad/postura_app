@@ -1,0 +1,216 @@
+name: iOS build (TestFlight)
+
+# Builds the iPhone app on a GitHub macOS runner and uploads it to
+# App Store Connect, where it shows up in TestFlight for testers. Nothing
+# goes to the App Store: the build stays a tester build unless someone
+# submits it for review by hand in App Store Connect.
+#
+# How to start a build: bump `version:` in pubspec.yaml (e.g. 0.1.22+22 ->
+# 0.1.23+23) and push to main or rosa-calibration-prep. The number after
+# the + is the build number; App Store Connect rejects a build number it has
+# already seen, so it must go up every time. Pushes that don't change the
+# version do nothing here. Once this file is on main it can also be started
+# by hand from the Actions tab (Run workflow), which is the way to retry.
+#
+# Without the App Store Connect secrets below, the run still compiles the
+# app and attaches an UNSIGNED .ipa to the run (Actions -> the run ->
+# Artifacts). That build can't go to TestFlight, but Sideloadly on Windows
+# can sign it with a free Apple ID and install it on a cabled iPhone.
+#
+# Repository secrets (Settings -> Secrets and variables -> Actions):
+#   ASC_KEY_ID        App Store Connect API key ID
+#   ASC_ISSUER_ID     App Store Connect API issuer ID
+#   ASC_PRIVATE_KEY   the contents of the AuthKey_XXXX.p8 file
+#                     (the key needs the Admin role so Xcode can create the
+#                     certificate and provisioning profile for this build)
+#
+# Before the first upload, App Store Connect needs an app record for the
+# bundle ID com.sabbir.postura (My Apps -> + -> New App).
+on:
+  push:
+    branches: [main, rosa-calibration-prep]
+    paths: [pubspec.yaml]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-release
+  cancel-in-progress: false
+
+env:
+  # The Flutter version the app is developed against. Bump deliberately.
+  FLUTTER_VERSION: 3.44.9
+  APPLE_TEAM_ID: A7SS86K38H
+
+jobs:
+  # Decides whether this push is a release: only when the version line in
+  # pubspec.yaml is different from the one before the push.
+  check:
+    name: Check version
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.version.outputs.release }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compare version with the previous push
+        id: version
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          current=$(grep -m1 '^version:' pubspec.yaml | awk '{print $2}')
+          echo "version=$current" >> "$GITHUB_OUTPUT"
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            echo "Started by hand: building $current"
+            exit 0
+          fi
+          previous=""
+          if git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            previous=$(git show "${BEFORE}:pubspec.yaml" | grep -m1 '^version:' | awk '{print $2}')
+          fi
+          if [ -n "$previous" ] && [ "$previous" != "$current" ]; then
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            echo "Version changed $previous -> $current: building"
+          else
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "Version unchanged ($current): nothing to build"
+          fi
+
+  ios:
+    name: Build and upload
+    needs: check
+    if: needs.check.outputs.release == 'true'
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      # Cloned from GitHub rather than installed with flutter-action: the
+      # 2 GB SDK archive that action downloads is very slow on the macOS
+      # runners (seen in the Simfrii pipeline).
+      - name: Install Flutter
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/flutter/bin/flutter" precache --ios
+          "$RUNNER_TEMP/flutter/bin/flutter" --version
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Restore the App Store Connect API key
+        id: signing
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -n "${ASC_KEY_ID:-}" ] && [ -n "${ASC_ISSUER_ID:-}" ] && [ -n "${ASC_PRIVATE_KEY:-}" ]; then
+            mkdir -p "$RUNNER_TEMP/asc"
+            printf '%s\n' "$ASC_PRIVATE_KEY" > "$RUNNER_TEMP/asc/AuthKey.p8"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::App Store Connect secrets not set - building an unsigned .ipa instead of uploading to TestFlight."
+          fi
+
+      # ---- Unsigned build (no secrets) ----------------------------------
+
+      - name: Build unsigned app
+        if: steps.signing.outputs.signed != 'true'
+        run: flutter build ios --release --no-codesign
+
+      - name: Package unsigned .ipa
+        if: steps.signing.outputs.signed != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R build/ios/iphoneos/Runner.app "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
+          zip -qry "postura-${{ needs.check.outputs.version }}-unsigned.ipa" Payload
+          ls -lh *.ipa
+
+      - name: Keep the unsigned .ipa with the run
+        if: steps.signing.outputs.signed != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: postura-${{ needs.check.outputs.version }}-unsigned-ipa
+          path: ${{ runner.temp }}/ipa/*.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      # ---- Signed build and TestFlight upload ---------------------------
+
+      # Writes the version and build number from pubspec.yaml into the
+      # Xcode project and installs the pods, without building yet.
+      - name: Prepare the Xcode project
+        if: steps.signing.outputs.signed == 'true'
+        run: flutter build ios --release --config-only --no-codesign
+
+      # Signing is left to Xcode: with the API key it creates and fetches
+      # the certificate and profile itself, so no .p12 or provisioning
+      # profile has to be stored in the repository secrets.
+      - name: Archive
+        if: steps.signing.outputs.signed == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          xcodebuild archive \
+            -workspace ios/Runner.xcworkspace \
+            -scheme Runner \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CODE_SIGN_STYLE=Automatic
+
+      - name: Upload to App Store Connect
+        if: steps.signing.outputs.signed == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          EOF
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      - name: Remove the API key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc"

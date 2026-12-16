@@ -13,24 +13,28 @@ done:
   and a post_install deployment-target bump.
 - `Info.plist` — already has `NSCameraUsageDescription`.
 
-## What still needs Xcode (macOS only — cannot be done on Windows)
+## Xcode project registration (done)
 
-The files above exist on disk but are **not yet registered in
-`Runner.xcodeproj/project.pbxproj`**. In Xcode:
+The files are registered in `Runner.xcodeproj/project.pbxproj` (added by
+hand-editing the project, since there's no Mac on the team):
 
-1. Open `ios/Runner.xcworkspace`.
-2. Right-click the **Runner** group → *Add Files to "Runner"…* → select the
-   `PostureEngine` folder → **Create groups**, target: **Runner**. Confirm the
-   13 `.swift` files (including `CaptureStrings.swift`) appear under
-   **Build Phases → Compile Sources**.
-   (`TFLiteCAPI.h` is a header — it should NOT be in Compile Sources.)
-3. Add the `Models` folder the same way. Confirm the two `.task` files and
-   `yolov8n_float16.tflite` and `guide_frontview.jpg` appear under **Build Phases → Copy Bundle Resources**.
-4. **Build Settings → Objective-C Bridging Header** should be
-   `Runner/Runner-Bridging-Header.h` (Flutter projects usually set this already).
-5. From `ios/`: `pod install`.
-6. Build/run on a physical device (the camera + MediaPipe pipeline needs real
-   hardware).
+- `PostureEngine` group: the 13 `.swift` files are in **Compile Sources**;
+  `TFLiteCAPI.h` is a file reference only (it's reached through the bridging
+  header).
+- `Models` group: `pose_landmarker_full.task`, `hand_landmarker.task`,
+  `yolov8n_float16.tflite` and `guide_frontview.jpg` are in **Copy Bundle
+  Resources**. `pose_landmarker_heavy.task` is deliberately left out: the
+  Swift code doesn't load it, and it would only make the app bigger.
+- The deployment target is iOS 15.0, the minimum for MediaPipeTasksVision.
+
+If you add a Swift file or a model, register it the same way (or in Xcode).
+
+## Building without a Mac
+
+`.github/workflows/ios.yml` builds the app on a GitHub macOS runner when the
+version in `pubspec.yaml` changes, and uploads it to TestFlight (or, without
+the App Store Connect secrets, attaches an unsigned `.ipa` to the run). The
+camera + MediaPipe pipeline needs a physical iPhone to test.
 
 ## Contract
 

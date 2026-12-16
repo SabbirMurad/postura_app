@@ -16,6 +16,23 @@
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		9F1F3E3877A5DEB1AF6AE139 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1CDAAE514B13A06FC81CBE85 /* Pods_RunnerTests.framework */; };
+		B05A7E570000000000000002 /* CaptureStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B05A7E570000000000000001 /* CaptureStrings.swift */; };
+		B05A7E570000000000000004 /* DistanceEstimator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B05A7E570000000000000003 /* DistanceEstimator.swift */; };
+		B05A7E570000000000000006 /* FaceBlurrer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B05A7E570000000000000005 /* FaceBlurrer.swift */; };
+		B05A7E570000000000000008 /* LandmarkPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = B05A7E570000000000000007 /* LandmarkPoint.swift */; };
+		B05A7E57000000000000000A /* LandmarkSmoother.swift in Sources */ = {isa = PBXBuildFile; fileRef = B05A7E570000000000000009 /* LandmarkSmoother.swift */; };
+		B05A7E57000000000000000C /* LegEstimator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B05A7E57000000000000000B /* LegEstimator.swift */; };
+		B05A7E57000000000000000E /* OneEuroFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B05A7E57000000000000000D /* OneEuroFilter.swift */; };
+		B05A7E570000000000000010 /* PoseDetectionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B05A7E57000000000000000F /* PoseDetectionViewController.swift */; };
+		B05A7E570000000000000012 /* PoseOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B05A7E570000000000000011 /* PoseOverlayView.swift */; };
+		B05A7E570000000000000014 /* RosaAnglesCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B05A7E570000000000000013 /* RosaAnglesCalculator.swift */; };
+		B05A7E570000000000000016 /* RosaScorer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B05A7E570000000000000015 /* RosaScorer.swift */; };
+		B05A7E570000000000000018 /* TiltMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B05A7E570000000000000017 /* TiltMonitor.swift */; };
+		B05A7E57000000000000001A /* YoloDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = B05A7E570000000000000019 /* YoloDetector.swift */; };
+		B05A7E57000000000000001D /* guide_frontview.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B05A7E57000000000000001C /* guide_frontview.jpg */; };
+		B05A7E57000000000000001F /* hand_landmarker.task in Resources */ = {isa = PBXBuildFile; fileRef = B05A7E57000000000000001E /* hand_landmarker.task */; };
+		B05A7E570000000000000021 /* pose_landmarker_full.task in Resources */ = {isa = PBXBuildFile; fileRef = B05A7E570000000000000020 /* pose_landmarker_full.task */; };
+		B05A7E570000000000000023 /* yolov8n_float16.tflite in Resources */ = {isa = PBXBuildFile; fileRef = B05A7E570000000000000022 /* yolov8n_float16.tflite */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -65,6 +82,24 @@
 		A6D4CC254517A0F2D3AD7008 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		C29F8D39A10990C838B173F4 /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
 		DC09AB531AC209E1F7A93D3D /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
+		B05A7E570000000000000001 /* CaptureStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureStrings.swift; sourceTree = "<group>"; };
+		B05A7E570000000000000003 /* DistanceEstimator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DistanceEstimator.swift; sourceTree = "<group>"; };
+		B05A7E570000000000000005 /* FaceBlurrer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaceBlurrer.swift; sourceTree = "<group>"; };
+		B05A7E570000000000000007 /* LandmarkPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LandmarkPoint.swift; sourceTree = "<group>"; };
+		B05A7E570000000000000009 /* LandmarkSmoother.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LandmarkSmoother.swift; sourceTree = "<group>"; };
+		B05A7E57000000000000000B /* LegEstimator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegEstimator.swift; sourceTree = "<group>"; };
+		B05A7E57000000000000000D /* OneEuroFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneEuroFilter.swift; sourceTree = "<group>"; };
+		B05A7E57000000000000000F /* PoseDetectionViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseDetectionViewController.swift; sourceTree = "<group>"; };
+		B05A7E570000000000000011 /* PoseOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseOverlayView.swift; sourceTree = "<group>"; };
+		B05A7E570000000000000013 /* RosaAnglesCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RosaAnglesCalculator.swift; sourceTree = "<group>"; };
+		B05A7E570000000000000015 /* RosaScorer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RosaScorer.swift; sourceTree = "<group>"; };
+		B05A7E570000000000000017 /* TiltMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TiltMonitor.swift; sourceTree = "<group>"; };
+		B05A7E570000000000000019 /* YoloDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YoloDetector.swift; sourceTree = "<group>"; };
+		B05A7E57000000000000001B /* TFLiteCAPI.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TFLiteCAPI.h; sourceTree = "<group>"; };
+		B05A7E57000000000000001C /* guide_frontview.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = guide_frontview.jpg; sourceTree = "<group>"; };
+		B05A7E57000000000000001E /* hand_landmarker.task */ = {isa = PBXFileReference; lastKnownFileType = file; path = hand_landmarker.task; sourceTree = "<group>"; };
+		B05A7E570000000000000020 /* pose_landmarker_full.task */ = {isa = PBXFileReference; lastKnownFileType = file; path = pose_landmarker_full.task; sourceTree = "<group>"; };
+		B05A7E570000000000000022 /* yolov8n_float16.tflite */ = {isa = PBXFileReference; lastKnownFileType = file; path = yolov8n_float16.tflite; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -147,6 +182,8 @@
 				1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */,
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
+				B05A7E570000000000000024 /* PostureEngine */,
+				B05A7E570000000000000025 /* Models */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -163,6 +200,38 @@
 			);
 			name = Pods;
 			path = Pods;
+			sourceTree = "<group>";
+		};
+		B05A7E570000000000000024 /* PostureEngine */ = {
+			isa = PBXGroup;
+			children = (
+				B05A7E570000000000000001 /* CaptureStrings.swift */,
+				B05A7E570000000000000003 /* DistanceEstimator.swift */,
+				B05A7E570000000000000005 /* FaceBlurrer.swift */,
+				B05A7E570000000000000007 /* LandmarkPoint.swift */,
+				B05A7E570000000000000009 /* LandmarkSmoother.swift */,
+				B05A7E57000000000000000B /* LegEstimator.swift */,
+				B05A7E57000000000000000D /* OneEuroFilter.swift */,
+				B05A7E57000000000000000F /* PoseDetectionViewController.swift */,
+				B05A7E570000000000000011 /* PoseOverlayView.swift */,
+				B05A7E570000000000000013 /* RosaAnglesCalculator.swift */,
+				B05A7E570000000000000015 /* RosaScorer.swift */,
+				B05A7E570000000000000017 /* TiltMonitor.swift */,
+				B05A7E570000000000000019 /* YoloDetector.swift */,
+				B05A7E57000000000000001B /* TFLiteCAPI.h */,
+			);
+			path = PostureEngine;
+			sourceTree = "<group>";
+		};
+		B05A7E570000000000000025 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				B05A7E57000000000000001C /* guide_frontview.jpg */,
+				B05A7E57000000000000001E /* hand_landmarker.task */,
+				B05A7E570000000000000020 /* pose_landmarker_full.task */,
+				B05A7E570000000000000022 /* yolov8n_float16.tflite */,
+			);
+			path = Models;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -265,6 +334,10 @@
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
+				B05A7E57000000000000001D /* guide_frontview.jpg in Resources */,
+				B05A7E57000000000000001F /* hand_landmarker.task in Resources */,
+				B05A7E570000000000000021 /* pose_landmarker_full.task in Resources */,
+				B05A7E570000000000000023 /* yolov8n_float16.tflite in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -397,6 +470,19 @@
 			files = (
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
+				B05A7E570000000000000002 /* CaptureStrings.swift in Sources */,
+				B05A7E570000000000000004 /* DistanceEstimator.swift in Sources */,
+				B05A7E570000000000000006 /* FaceBlurrer.swift in Sources */,
+				B05A7E570000000000000008 /* LandmarkPoint.swift in Sources */,
+				B05A7E57000000000000000A /* LandmarkSmoother.swift in Sources */,
+				B05A7E57000000000000000C /* LegEstimator.swift in Sources */,
+				B05A7E57000000000000000E /* OneEuroFilter.swift in Sources */,
+				B05A7E570000000000000010 /* PoseDetectionViewController.swift in Sources */,
+				B05A7E570000000000000012 /* PoseOverlayView.swift in Sources */,
+				B05A7E570000000000000014 /* RosaAnglesCalculator.swift in Sources */,
+				B05A7E570000000000000016 /* RosaScorer.swift in Sources */,
+				B05A7E570000000000000018 /* TiltMonitor.swift in Sources */,
+				B05A7E57000000000000001A /* YoloDetector.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -473,7 +559,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = iphoneos;
@@ -602,7 +688,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
@@ -653,7 +739,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = iphoneos;

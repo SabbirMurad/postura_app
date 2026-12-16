@@ -6,6 +6,12 @@
 		<string>To analyze your posture, this photo must be uploaded to our secure servers.</string>
 		<key>NSMicrophoneUsageDescription</key>
 		<string>We use the microphone to capture audio needed for posture detection and analysis</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>Choose photos from your library to add to Postura.</string>
+		<key>NSPhotoLibraryAddUsageDescription</key>
+		<string>Save images and reports to your photo library.</string>
+		<key>ITSAppUsesNonExemptEncryption</key>
+		<false/>
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
 		<key>CFBundleDisplayName</key>
