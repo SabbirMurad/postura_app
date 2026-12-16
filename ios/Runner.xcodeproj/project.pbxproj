@@ -32,6 +32,7 @@
 		B05A7E57000000000000001D /* guide_frontview.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B05A7E57000000000000001C /* guide_frontview.jpg */; };
 		B05A7E57000000000000001F /* hand_landmarker.task in Resources */ = {isa = PBXBuildFile; fileRef = B05A7E57000000000000001E /* hand_landmarker.task */; };
 		B05A7E570000000000000021 /* pose_landmarker_full.task in Resources */ = {isa = PBXBuildFile; fileRef = B05A7E570000000000000020 /* pose_landmarker_full.task */; };
+		B05A7E570000000000000027 /* pose_landmarker_heavy.task in Resources */ = {isa = PBXBuildFile; fileRef = B05A7E570000000000000026 /* pose_landmarker_heavy.task */; };
 		B05A7E570000000000000023 /* yolov8n_float16.tflite in Resources */ = {isa = PBXBuildFile; fileRef = B05A7E570000000000000022 /* yolov8n_float16.tflite */; };
 /* End PBXBuildFile section */
 
@@ -99,6 +100,7 @@
 		B05A7E57000000000000001C /* guide_frontview.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = guide_frontview.jpg; sourceTree = "<group>"; };
 		B05A7E57000000000000001E /* hand_landmarker.task */ = {isa = PBXFileReference; lastKnownFileType = file; path = hand_landmarker.task; sourceTree = "<group>"; };
 		B05A7E570000000000000020 /* pose_landmarker_full.task */ = {isa = PBXFileReference; lastKnownFileType = file; path = pose_landmarker_full.task; sourceTree = "<group>"; };
+		B05A7E570000000000000026 /* pose_landmarker_heavy.task */ = {isa = PBXFileReference; lastKnownFileType = file; path = pose_landmarker_heavy.task; sourceTree = "<group>"; };
 		B05A7E570000000000000022 /* yolov8n_float16.tflite */ = {isa = PBXFileReference; lastKnownFileType = file; path = yolov8n_float16.tflite; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -229,6 +231,7 @@
 				B05A7E57000000000000001C /* guide_frontview.jpg */,
 				B05A7E57000000000000001E /* hand_landmarker.task */,
 				B05A7E570000000000000020 /* pose_landmarker_full.task */,
+				B05A7E570000000000000026 /* pose_landmarker_heavy.task */,
 				B05A7E570000000000000022 /* yolov8n_float16.tflite */,
 			);
 			path = Models;
@@ -337,6 +340,7 @@
 				B05A7E57000000000000001D /* guide_frontview.jpg in Resources */,
 				B05A7E57000000000000001F /* hand_landmarker.task in Resources */,
 				B05A7E570000000000000021 /* pose_landmarker_full.task in Resources */,
+				B05A7E570000000000000027 /* pose_landmarker_heavy.task in Resources */,
 				B05A7E570000000000000023 /* yolov8n_float16.tflite in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -21,10 +21,10 @@ hand-editing the project, since there's no Mac on the team):
 - `PostureEngine` group: the 13 `.swift` files are in **Compile Sources**;
   `TFLiteCAPI.h` is a file reference only (it's reached through the bridging
   header).
-- `Models` group: `pose_landmarker_full.task`, `hand_landmarker.task`,
-  `yolov8n_float16.tflite` and `guide_frontview.jpg` are in **Copy Bundle
-  Resources**. `pose_landmarker_heavy.task` is deliberately left out: the
-  Swift code doesn't load it, and it would only make the app bigger.
+- `Models` group: `pose_landmarker_full.task`, `pose_landmarker_heavy.task`,
+  `hand_landmarker.task`, `yolov8n_float16.tflite` and `guide_frontview.jpg`
+  are in **Copy Bundle Resources**. The heavy model measures the captured
+  stills, as on Android; without it the app silently falls back to the full one.
 - The deployment target is iOS 15.0, the minimum for MediaPipeTasksVision.
 
 If you add a Swift file or a model, register it the same way (or in Xcode).

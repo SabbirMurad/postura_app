@@ -158,14 +158,16 @@ jobs:
         if: steps.signing.outputs.signed == 'true'
         run: flutter build ios --release --config-only --no-codesign
 
-      # Signing is left to Xcode: with the API key it creates and fetches
-      # the certificate and profile itself, so no .p12 or provisioning
-      # profile has to be stored in the repository secrets.
+      # Archived WITHOUT signing. An automatically signed archive is signed
+      # for development, and Apple only issues a development profile to a
+      # team with at least one registered device; this team has none, so
+      # run 1 failed with "Your team has no devices from which to generate a
+      # provisioning profile". The export step below signs the app for the
+      # App Store instead (distribution certificate + App Store profile,
+      # which need no device). Xcode creates both itself with the API key,
+      # so no .p12 or provisioning profile is stored in the secrets.
       - name: Archive
         if: steps.signing.outputs.signed == 'true'
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           set -euo pipefail
           xcodebuild archive \
@@ -174,12 +176,8 @@ jobs:
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
-            CODE_SIGN_STYLE=Automatic
+            CODE_SIGNING_ALLOWED=NO
 
       - name: Upload to App Store Connect
         if: steps.signing.outputs.signed == 'true'
