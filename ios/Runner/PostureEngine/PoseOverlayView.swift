@@ -73,26 +73,35 @@ final class PoseOverlayView: UIView {
         let sx: (Float) -> CGFloat = { CGFloat($0) * self.imageWidth * scale + offsetX }
         let sy: (Float) -> CGFloat = { CGFloat($0) * self.imageHeight * scale + offsetY }
 
+        // The skeleton/dot/angle sizes below are tuned for Android's onDraw, whose
+        // canvas dimensions are raw device pixels (e.g. ~1080px wide). UIKit's
+        // draw(_:) operates in points (e.g. ~390pt wide on @3x phones), so the same
+        // constants would render ~3x too large relative to the screen. Scale down by
+        // the display density to match Android's on-screen proportions (and the
+        // baked-photo path, which does the analogous conversion via `bakeScale`).
+        let renderScale = 1 / max(traitCollection.displayScale, 1)
+        let r = renderScale
+
         // ── Height guide line ──────────────────────────────────────────────────
         if heightGuideState != .hidden {
             let lineY = sy(Float(TARGET_GUIDE_Y))
             let baseColor: UIColor = heightGuideState == .ok ? .green : .red
             let lineColor = baseColor.withAlphaComponent(200.0 / 255.0)
             ctx.setStrokeColor(lineColor.cgColor)
-            ctx.setLineWidth(3)
-            ctx.setLineDash(phase: 0, lengths: [22, 13])
+            ctx.setLineWidth(3 * r)
+            ctx.setLineDash(phase: 0, lengths: [22 * r, 13 * r])
             ctx.move(to: CGPoint(x: 0, y: lineY))
             ctx.addLine(to: CGPoint(x: bounds.width, y: lineY))
             ctx.strokePath()
             ctx.setLineDash(phase: 0, lengths: [])
 
             ctx.setStrokeColor(baseColor.cgColor)
-            ctx.setLineWidth(5)
+            ctx.setLineWidth(5 * r)
             let cx = bounds.width / 2
-            for seg in [(cx - 40, lineY - 18, cx - 40, lineY + 18),
-                        (cx + 40, lineY - 18, cx + 40, lineY + 18),
-                        (cx - 40, lineY, cx - 14, lineY),
-                        (cx + 14, lineY, cx + 40, lineY)] {
+            for seg in [(cx - 40 * r, lineY - 18 * r, cx - 40 * r, lineY + 18 * r),
+                        (cx + 40 * r, lineY - 18 * r, cx + 40 * r, lineY + 18 * r),
+                        (cx - 40 * r, lineY, cx - 14 * r, lineY),
+                        (cx + 14 * r, lineY, cx + 40 * r, lineY)] {
                 ctx.move(to: CGPoint(x: seg.0, y: seg.1))
                 ctx.addLine(to: CGPoint(x: seg.2, y: seg.3))
             }
@@ -106,21 +115,15 @@ final class PoseOverlayView: UIView {
             case .hidden: label = ""
             }
             let attrs: [NSAttributedString.Key: Any] = [
-                .font: UIFont.boldSystemFont(ofSize: 42),
+                .font: UIFont.boldSystemFont(ofSize: 42 * r),
                 .foregroundColor: baseColor,
             ]
-            (label as NSString).draw(at: CGPoint(x: cx + 56, y: lineY - 12 - 42), withAttributes: attrs)
+            (label as NSString).draw(at: CGPoint(x: cx + 56 * r, y: lineY - (12 + 42) * r), withAttributes: attrs)
         }
 
         if landmarks.isEmpty { return }
 
-        // The skeleton/dot/angle sizes below are tuned for Android's onDraw, whose
-        // canvas dimensions are raw device pixels (e.g. ~1080px wide). UIKit's
-        // draw(_:) operates in points (e.g. ~390pt wide on @3x phones), so the same
-        // constants would render ~3x too large relative to the screen. Scale down by
-        // the display density to match Android's on-screen proportions (and the
-        // baked-photo path, which does the analogous conversion via `bakeScale`).
-        let renderScale = 1 / max(traitCollection.displayScale, 1)
+        // (renderScale: see the note above the height guide.)
         PoseRenderer.drawScene(in: ctx, landmarks: landmarks, angles: rosaAngles, sx: sx, sy: sy,
                                scale: renderScale, exclude: excludedIndices)
         if showShoulderAngles {
@@ -431,7 +434,9 @@ enum PoseRenderer {
         let outline: [NSAttributedString.Key: Any] = [
             .font: font,
             .strokeColor: UIColor.black,
-            .strokeWidth: textSize * 0.22,   // positive = stroke (outline)
+            // NSAttributedString reads strokeWidth as a percentage of the font
+            // size: 22 = textSize * 0.22, Android's outline width. Positive = stroke.
+            .strokeWidth: 22,
         ]
         let fill: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: color]
         let size = ns.size(withAttributes: fill)

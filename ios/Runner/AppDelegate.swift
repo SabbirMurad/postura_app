@@ -41,8 +41,8 @@ import UIKit
             workstationModifiers: mods, frontPhotoAvailable: frontPhotoAvailable,
             language: language)
           vc.onComplete = { detectionResult in
-            // nil on cancel, else ["photo_paths": [String],
-            // "rosa_scores": [[String: Any]], "body_angles": [[String: Any]]]
+            // nil on cancel, else ["side_captures": [[String: Any]],
+            // "front_capture": [String: Any]?] (see finishWithCaptures)
             result(detectionResult)
           }
           vc.modalPresentationStyle = .fullScreen

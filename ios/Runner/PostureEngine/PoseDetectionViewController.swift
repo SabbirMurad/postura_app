@@ -85,6 +85,9 @@ final class PoseDetectionViewController: UIViewController {
     // MARK: - ML
 
     private var poseLandmarker: PoseLandmarker?
+    /// Neither the GPU nor the CPU pose landmarker could be created: the screen
+    /// shows POSE_INIT_FAILED and stops processing (as on Android).
+    private var poseInitFailed = false
     /// IMAGE-mode hand landmarker — runs once on the captured FRONT still to overlay
     /// finger/palm points. Never runs on live frames. Created when the front phase begins.
     private var handLandmarker: HandLandmarker?
@@ -333,8 +336,13 @@ final class PoseDetectionViewController: UIViewController {
     private func setupCamera() {
         captureQueue.async { [weak self] in
             guard let self = self else { return }
+            // Re-read per camera: if the new camera doesn't deliver an intrinsic
+            // matrix, the old camera's focal length must not be used.
+            self.focalLengthPx = 0
             self.session.beginConfiguration()
-            self.session.sessionPreset = .high
+            // The format is chosen on the device below (4:3, like Android), which
+            // needs the session to leave the device's format alone.
+            self.session.sessionPreset = .inputPriority
 
             self.session.inputs.forEach { self.session.removeInput($0) }
 
@@ -348,6 +356,15 @@ final class PoseDetectionViewController: UIViewController {
                 return
             }
             self.session.addInput(input)
+            if let format = Self.preferredFormat(for: device) {
+                do {
+                    try device.lockForConfiguration()
+                    device.activeFormat = format
+                    device.unlockForConfiguration()
+                } catch {
+                    NSLog("Could not set the camera format: \(error)")
+                }
+            }
             self.computeFallbackFocal(device: device)
 
             // Portrait display aspect (height/width). The active format's
@@ -383,6 +400,34 @@ final class PoseDetectionViewController: UIViewController {
             self.session.commitConfiguration()
             if !self.session.isRunning { self.session.startRunning() }
         }
+    }
+
+    /// The capture format closest to Android's analysis size: 4:3, 1440×1080 in
+    /// sensor orientation (1080×1440 portrait frames), the closest larger 4:3 size
+    /// if that one is missing, else the largest smaller one. 4:3 keeps the photos,
+    /// the overlay and YOLO's input the same shape as on Android. Only YUV formats
+    /// that run at 30 fps are considered. Nil leaves the device's default format.
+    private static func preferredFormat(for device: AVCaptureDevice) -> AVCaptureDevice.Format? {
+        let target: Int32 = 1440
+        let yuv: Set<FourCharCode> = [kCVPixelFormatType_420YpCbCr8BiPlanarFullRange,
+                                      kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange]
+        let candidates = device.formats.filter { f in
+            let d = CMVideoFormatDescriptionGetDimensions(f.formatDescription)
+            return d.width * 3 == d.height * 4
+                && yuv.contains(CMFormatDescriptionGetMediaSubType(f.formatDescription))
+                && f.videoSupportedFrameRateRanges.contains { $0.maxFrameRate >= 30 }
+        }
+        func width(_ f: AVCaptureDevice.Format) -> Int32 {
+            CMVideoFormatDescriptionGetDimensions(f.formatDescription).width
+        }
+        // Full range first among equal sizes (the formats list repeats each size).
+        let sorted = candidates.sorted {
+            let (a, b) = (width($0), width($1))
+            if a != b { return a < b }
+            return CMFormatDescriptionGetMediaSubType($0.formatDescription)
+                == kCVPixelFormatType_420YpCbCr8BiPlanarFullRange
+        }
+        return sorted.first { width($0) >= target } ?? sorted.last
     }
 
     /// Horizontal FOV → focal length in pixels, used when the camera doesn't deliver
@@ -466,21 +511,29 @@ final class PoseDetectionViewController: UIViewController {
     // Pose landmarker
     // =========================================================================
 
-    private func initializePoseLandmarker() {
+    /// Creates the live pose landmarker on the GPU, falling back to the CPU where
+    /// the GPU delegate isn't supported (as on Android). Returns false if neither works.
+    @discardableResult
+    private func initializePoseLandmarker() -> Bool {
         guard let modelPath = Bundle.main.path(forResource: "pose_landmarker_full", ofType: "task") else {
             NSLog("pose_landmarker_full.task not found in bundle")
-            return
+            return false
         }
-        let options = PoseLandmarkerOptions()
-        options.baseOptions.modelAssetPath = modelPath
-        options.runningMode = .liveStream
-        options.numPoses = 1
-        options.poseLandmarkerLiveStreamDelegate = self
-        do {
-            poseLandmarker = try PoseLandmarker(options: options)
-        } catch {
-            NSLog("Failed to create PoseLandmarker: \(error)")
+        for delegate in [Delegate.GPU, Delegate.CPU] {
+            let options = PoseLandmarkerOptions()
+            options.baseOptions.modelAssetPath = modelPath
+            options.baseOptions.delegate = delegate
+            options.runningMode = .liveStream
+            options.numPoses = 1
+            options.poseLandmarkerLiveStreamDelegate = self
+            do {
+                poseLandmarker = try PoseLandmarker(options: options)
+                return true
+            } catch {
+                NSLog("Failed to create PoseLandmarker (\(delegate)): \(error)")
+            }
         }
+        return false
     }
 
     /// Creates the IMAGE-mode pose landmarker used on captured stills: the heavy
@@ -765,6 +818,7 @@ final class PoseDetectionViewController: UIViewController {
     // -------------------------------------------------------------------------
 
     private func runDetectionPhase(_ pb: CVPixelBuffer) {
+        if poseInitFailed { return }
         guard let result = yoloDetector?.detect(pixelBuffer: pb) else { return }
 
         if result.personDetected && result.monitorDetected {
@@ -774,7 +828,14 @@ final class PoseDetectionViewController: UIViewController {
                     self.updatePanel(lightOk: true, personDetected: true, monitorDetected: true,
                                      confirmCount: self.REQUIRED_CONFIRMATIONS, message: self.tr(.loading))
                 }
-                initializePoseLandmarker()
+                if !initializePoseLandmarker() {
+                    poseInitFailed = true
+                    DispatchQueue.main.async {
+                        self.updatePanel(lightOk: true, personDetected: true, monitorDetected: true,
+                                         message: self.tr(.poseInitFailed))
+                    }
+                    return
+                }
                 appState = .pose
                 yoloDetector = nil
                 DispatchQueue.main.async {
@@ -1214,7 +1275,7 @@ final class PoseDetectionViewController: UIViewController {
             shadow.shadowColor = UIColor.black
             shadow.shadowBlurRadius = 4 * scale
             let attributes: [NSAttributedString.Key: Any] = [
-                .font: UIFont.systemFont(ofSize: fontSize, weight: .semibold),
+                .font: UIFont.systemFont(ofSize: fontSize),
                 .foregroundColor: color,
                 .shadow: shadow,
             ]
@@ -1303,6 +1364,17 @@ final class PoseDetectionViewController: UIViewController {
     }
 
     private func finish(with result: [String: Any]?) {
+        // Stop the camera and release the models now (Android does this in
+        // onDestroy); otherwise frames keep being analysed until the controller
+        // is freed.
+        captureQueue.async {
+            self.session.stopRunning()
+            self.poseLandmarker = nil
+            self.handLandmarker = nil
+            self.stillPoseLandmarker = nil
+            self.yoloDetector = nil
+            self.pendingFrames.removeAll()
+        }
         let completion = onComplete
         onComplete = nil
         dismiss(animated: true) { completion?(result) }
@@ -1680,7 +1752,8 @@ final class PoseDetectionViewController: UIViewController {
 
         buildStatusStack()
 
-        let switchImage = UIImage(named: "ic_switch_camera")?.withRenderingMode(.alwaysTemplate)
+        let switchImage = UIImage(systemName: "arrow.triangle.2.circlepath.camera")?
+            .withRenderingMode(.alwaysTemplate)
         let switchBtn = makeCircleIconButton(image: switchImage, action: #selector(onSwitchCamera))
         switchBtn.accessibilityLabel = tr(.switchCamera)
         let closeBtn = makeButton("✕", action: #selector(onClose))

@@ -30,7 +30,9 @@ final class TiltMonitor {
 
     func start() {
         guard motionManager.isAccelerometerAvailable else { return }
-        motionManager.accelerometerUpdateInterval = 1.0 / 30.0
+        // ~16 Hz, matching Android's SENSOR_DELAY_UI (~60 ms): the low-pass
+        // ALPHA and the motion gate are tuned for that rate.
+        motionManager.accelerometerUpdateInterval = 0.06
         motionManager.startAccelerometerUpdates(to: .main) { [weak self] data, _ in
             guard let self = self, let a = data?.acceleration else { return }
             // Negate to match the Android accelerometer sign convention.
