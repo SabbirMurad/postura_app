@@ -132,7 +132,7 @@ class _WorkstationQuestionnaireScreenState
   bool _neckTwistOver30 = false;
   bool _monitorTooFar = false;
   bool _screenGlare = false;
-  bool _hasDocumentHolder = true;
+  bool _hasDocumentHolder = false;
   // When "Don't use", the cradle and hands-free questions (the ROSA ones and
   // the two supplemental ones below) are hidden, reset and not submitted.
   PhoneUsage _phoneUsage = PhoneUsage.none;

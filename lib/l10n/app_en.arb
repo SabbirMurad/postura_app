@@ -544,7 +544,7 @@
   "@asmQuestionNeckTurn": {
     "description": "Workstation questionnaire, monitor section. English wording is fixed; do not change."
   },
-  "asmQuestionMonitorTooFar": "Monitor is farther than arm's length away (>75cm)",
+  "asmQuestionMonitorTooFar": "Monitor is further than arm's length away (>75cm)",
   "@asmQuestionMonitorTooFar": {
     "description": "Workstation questionnaire, monitor section (yes/no statement)"
   },

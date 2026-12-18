@@ -2616,7 +2616,7 @@ abstract class AppLocalizations {
   /// Workstation questionnaire, monitor section (yes/no statement)
   ///
   /// In en, this message translates to:
-  /// **'Monitor is farther than arm\'s length away (>75cm)'**
+  /// **'Monitor is further than arm\'s length away (>75cm)'**
   String get asmQuestionMonitorTooFar;
 
   /// Workstation questionnaire, monitor section (yes/no statement)

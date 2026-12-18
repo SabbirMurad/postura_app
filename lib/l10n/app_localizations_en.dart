@@ -1268,7 +1268,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get asmQuestionNeckTurn => 'Do you need to turn your head more than about 30 degrees (left or right) to see the monitor?';
 
   @override
-  String get asmQuestionMonitorTooFar => 'Monitor is farther than arm\'s length away (>75cm)';
+  String get asmQuestionMonitorTooFar => 'Monitor is further than arm\'s length away (>75cm)';
 
   @override
   String get asmQuestionScreenGlare => 'There is glare on the screen';
