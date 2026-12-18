@@ -112,7 +112,7 @@ class _WorkstationQuestionnaireScreenState
   bool _chairHeightAdjustable = true;
   bool _enoughUnderDeskSpace = true;
   SeatDepthFit _seatDepthFit = SeatDepthFit.ok;
-  bool _seatPanAdjustable = true;
+  bool _seatPanAdjustable = false;
   // When false, the armrest questions are hidden and not submitted.
   bool _chairHasArmrests = true;
   bool _armrestAdjustable = true;
@@ -159,7 +159,7 @@ class _WorkstationQuestionnaireScreenState
   bool _mouseTooFar = false;
   bool _keyboardTooHigh = false;
   bool _reachingOverhead = false;
-  bool _keyboardPlatformAdjustable = true;
+  bool _keyboardPlatformAdjustable = false;
 
   // Duration
   DeskDuration _deskDuration = DeskDuration.medium;
