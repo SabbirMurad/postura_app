@@ -146,9 +146,12 @@ final class PoseDetectionViewController: UIViewController {
     // The front (4th) shot and its two raw measured angles (degrees). These feed the
     // armrest-too-wide / keyboard-deviation modifiers and are also surfaced to Flutter.
     private var frontPhoto: UIImage?
-    // Clean (un-blurred, un-annotated) model-sized copies of the side shots,
-    // checked for a monitor once all photos are taken (see finishWithCaptures).
+    // Clean (un-blurred, un-annotated) copies of the side shots, checked for a
+    // monitor once all photos are taken (see finishWithCaptures).
     private var sideMonitorFrames: [UIImage] = []
+    // Where the person is in each side photo (nil if no pose), so the monitor
+    // check can look harder in front of them (YoloDetector.detectZoomed).
+    private var sideMonitorHints: [SidePoseHint?] = []
     // Height of the eye-level line in each side photo, as a fraction of the
     // photo's height from the top (the same line that is drawn on the photo).
     // nil when the eye wasn't found. Sent with the monitor's box so the backend
@@ -466,6 +469,7 @@ final class PoseDetectionViewController: UIViewController {
             self.stillPoseLandmarker = nil
             self.frontPhoto = nil
             self.sideMonitorFrames.removeAll()
+            self.sideMonitorHints.removeAll()
             self.capturedEyeLevelY.removeAll()
             self.frontAbductionAngle = nil
             self.frontWristDeviationAngle = nil
@@ -631,6 +635,7 @@ final class PoseDetectionViewController: UIViewController {
                                                       forceLeft: lockedSide)
             capturedPhotos.append(bakeSkeletonOntoPhoto(blurred, landmarks: captured, angles: angles))
             capturedAngles.append(angles)
+            sideMonitorHints.append(angles.flatMap { sidePoseHint(captured, left: $0.isLeftSide) })
             // Same landmark the eye-level line is drawn through (drawAngles).
             var eyeLevelY: Float? = nil
             if let angles = angles {
@@ -1207,13 +1212,24 @@ final class PoseDetectionViewController: UIViewController {
         tvCaptureStatus.isHidden = false
         tvCaptureStatus.text = tr(.checkingPhotos)
         let sideFrames = sideMonitorFrames
+        let sideHints = sideMonitorHints
         DispatchQueue.global(qos: .userInitiated).async {
             let detector = YoloDetector()
-            func check(_ frame: UIImage) -> YoloResult? {
-                guard let detector = detector else { return nil }
-                return detector.detect(image: frame)
+            func check(_ frame: UIImage, _ hint: SidePoseHint?) -> YoloResult? {
+                guard let detector = detector,
+                      var result = detector.detect(image: frame) else { return nil }
+                // Nothing found on the whole photo: look again, zoomed in.
+                if !result.monitorDetected, let hint = hint,
+                   let zoomed = detector.detectZoomed(image: frame, hint: hint) {
+                    result.monitorDetected = true
+                    result.monitorConfidence = zoomed.1
+                    result.monitorBox = zoomed.0
+                }
+                return result
             }
-            let results = sideFrames.map { check($0) }
+            let results = sideFrames.indices.map {
+                check(sideFrames[$0], $0 < sideHints.count ? sideHints[$0] : nil)
+            }
             let sideMonitor: [Bool?] = results.map { $0?.monitorDetected }
             let sideBoxes: [MonitorBox?] = results.map { $0?.monitorBox }
             // Draw the monitor's box (split into three bands) on each side photo,
@@ -1229,6 +1245,20 @@ final class PoseDetectionViewController: UIViewController {
                                    sideBoxes: sideBoxes)
             }
         }
+    }
+
+    /// The pose points `YoloDetector.detectZoomed` needs, from the measured
+    /// body side; nil if any of them is missing or off the photo.
+    private func sidePoseHint(_ points: [LandmarkPoint], left: Bool) -> SidePoseHint? {
+        func p(_ i: Int) -> LandmarkPoint? {
+            guard points.indices.contains(i) else { return nil }
+            let pt = points[i]
+            return (0...1).contains(pt.x) && (0...1).contains(pt.y) ? pt : nil
+        }
+        guard let shoulder = p(left ? 11 : 12), let hip = p(left ? 23 : 24),
+              let wrist = p(left ? 15 : 16), let eye = p(left ? 2 : 5) else { return nil }
+        return SidePoseHint(shoulderX: shoulder.x, shoulderY: shoulder.y, hipY: hip.y,
+                            wristX: wrist.x, wristY: wrist.y, eyeY: eye.y)
     }
 
     /// Draws the detected monitor's bounding box on a side photo, split into

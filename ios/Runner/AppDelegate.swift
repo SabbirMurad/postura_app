@@ -17,6 +17,15 @@ import UIKit
         .setMethodCallHandler { call, result in
           if call.method == "check" {
             result(DeviceIntegrity.check())
+          } else if call.method == "deviceInfo" {
+            // Saved with each assessment: which phone took the photos. The
+            // model is Apple's identifier, e.g. "iPhone16,1" (iPhone 15 Pro).
+            result([
+              "platform": "ios",
+              "brand": "Apple",
+              "model": AppDelegate.modelIdentifier(),
+              "os_version": UIDevice.current.systemVersion,
+            ])
           } else {
             result(FlutterMethodNotImplemented)
           }
@@ -54,6 +63,19 @@ import UIKit
     }
 
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  /// Apple's hardware identifier, e.g. "iPhone16,1". The simulator reports
+  /// the Mac's CPU, so use the simulated device's identifier there.
+  static func modelIdentifier() -> String {
+    if let sim = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] {
+      return sim
+    }
+    var info = utsname()
+    uname(&info)
+    return withUnsafeBytes(of: &info.machine) { raw in
+      String(decoding: raw.prefix(while: { $0 != 0 }), as: UTF8.self)
+    }
   }
 }
 

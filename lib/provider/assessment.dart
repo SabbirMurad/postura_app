@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:posture_detector_app/common/widgets/custom_toast.dart';
 import 'package:posture_detector_app/helpers/app_helper.dart';
 import 'package:posture_detector_app/models/analysis/analysis_report.dart';
@@ -285,6 +286,20 @@ class AssessmentNotifier extends _$AssessmentNotifier {
     PaintingBinding.instance.imageCache.evict(FileImage(file));
   }
 
+  /// The phone's platform, brand, model and OS version, from the native side.
+  /// Null if it can't be read: the scan is still sent without it.
+  Future<Map<String, String>?> _deviceInfo() async {
+    try {
+      final info = await const MethodChannel('device_integrity')
+          .invokeMapMethod<String, dynamic>('deviceInfo');
+      if (info == null) return null;
+      return info.map((k, v) => MapEntry(k, '${v ?? ''}'));
+    } catch (e) {
+      printLine('deviceInfo error: $e');
+      return null;
+    }
+  }
+
   /// Submits the assessment. Uploads every capture image (side shots + the front
   /// shot), then posts the grouped structure.
   /// Returns true on success, false on failure.
@@ -324,6 +339,7 @@ class AssessmentNotifier extends _$AssessmentNotifier {
     final sideIds = imageIds.take(state.sideCaptures.length).toList();
     final frontId = front != null ? imageIds.last : null;
     final employeeAnswered = state.assessmentMode == AssessmentMode.employee;
+    final device = await _deviceInfo();
 
     final response = await CustomHttp.post(
       endpoint: 'assessments/scan-analyse',
@@ -361,6 +377,8 @@ class AssessmentNotifier extends _$AssessmentNotifier {
         ],
         if (front != null && frontId != null)
           'front_capture': front.toJson(frontId),
+        // Which phone took the photos (brand, model, OS version).
+        if (device != null) 'device': device,
       },
     );
 

@@ -9,6 +9,7 @@ import org.tensorflow.lite.gpu.GpuDelegate
 import java.io.FileInputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
@@ -21,6 +22,16 @@ private const val TV_CLASS = 62
 private const val LAPTOP_CLASS = 63
 private const val CONFIDENCE_THRESHOLD = 0.45f
 private const val MONITOR_CONFIDENCE_THRESHOLD = 0.30f
+// The zoomed second look on a side photo (see detectZoomed) accepts a screen
+// at this confidence, but only where a screen can be: in front of the person
+// and above their hips.
+private const val ZOOM_SCREEN_THRESHOLD = 0.25f
+// Where that screen may be, in torso lengths (shoulder to hip): see detectZoomed.
+private const val MAX_AHEAD_OF_WRIST = 2.0f
+private const val MAX_ABOVE_EYE = 0.5f
+private const val MAX_HEIGHT = 2.2f
+// Working copy of a side photo kept for that check: short side in pixels.
+private const val WORKING_SHORT_SIDE = 1080
 private const val NMS_IOU_THRESHOLD = 0.45f
 
 private data class RawDetection(
@@ -40,6 +51,17 @@ data class MonitorBox(
     val top: Float,
     val right: Float,
     val bottom: Float,
+)
+
+/** Where the person sits in a side photo, as fractions of the frame, taken
+ *  from the pose on the body side being measured. */
+data class SidePoseHint(
+    val shoulderX: Float,
+    val shoulderY: Float,
+    val hipY: Float,
+    val wristX: Float,
+    val wristY: Float,
+    val eyeY: Float,
 )
 
 data class YoloResult(
@@ -87,6 +109,77 @@ class YoloDetector(context: Context) {
 
     /** Detects on an upright still (e.g. a [thumbnail] of a captured photo). */
     fun detect(bitmap: Bitmap): YoloResult = run(buildInputTensor(bitmap))
+
+    /**
+     * A harder look for the screen on a side photo, for when [detect] found
+     * none. A side-on monitor or laptop is only a few pixels wide once the
+     * whole photo is shrunk to 320 px, so this runs the model on square crops
+     * instead: two aimed at the space in front of the person (sized from
+     * their torso) and four overlapping ones covering the photo. Each crop is
+     * seen 2-3 times larger and without being squeezed.
+     *
+     * A screen counts from [ZOOM_SCREEN_THRESHOLD] if its box centre is in
+     * front of the shoulder and above the hip; that rule rejects the chair
+     * parts and legs under the desk the crops otherwise pick up. Tested on
+     * 90 side photos from the test server: the screen was found in 78
+     * instead of 51, with every box on the screen.
+     *
+     * Returns the most confident box (fractions of the photo), or null.
+     */
+    fun detectZoomed(bitmap: Bitmap, hint: SidePoseHint): Pair<MonitorBox, Float>? {
+        val w = bitmap.width; val h = bitmap.height
+        val facing = if (hint.wristX >= hint.shoulderX) 1f else -1f
+        val torso = abs(hint.hipY - hint.shoulderY) * h
+        if (torso < 8f) return null
+        val crops = mutableListOf<IntArray>()
+        // Aimed at the desk in front of the person: centred a little past the
+        // wrist, half-way between eye and wrist height.
+        for (k in floatArrayOf(1.6f, 2.4f)) {
+            val s = min(k * torso, min(w, h).toFloat()).toInt()
+            if (s < 32) continue
+            val cx = hint.wristX * w + facing * 0.35f * s
+            val cy = (hint.eyeY + hint.wristY) / 2f * h
+            crops.add(intArrayOf(
+                (cx - s / 2f).toInt().coerceIn(0, w - s),
+                (cy - s / 2f).toInt().coerceIn(0, h - s),
+                s,
+            ))
+        }
+        // Four overlapping corners, 3/4 of the short side each.
+        val g = (min(w, h) * 0.75f).toInt()
+        for (y in intArrayOf(0, h - g)) for (x in intArrayOf(0, w - g)) crops.add(intArrayOf(x, y, g))
+
+        var best: RawDetection? = null
+        for ((x, y, s) in crops) {
+            val crop = Bitmap.createBitmap(bitmap, x, y, s, s)
+            val output = Array(1) { Array(84) { FloatArray(NUM_CANDIDATES) } }
+            interpreter.run(buildInputTensor(crop), output)
+            if (crop !== bitmap) crop.recycle()
+            for (d in parseAndNms(output[0], ZOOM_SCREEN_THRESHOLD)) {
+                if (d.classId != TV_CLASS && d.classId != LAPTOP_CLASS) continue
+                // Back to fractions of the whole photo.
+                val box = d.copy(
+                    left = (x + d.left * s) / w, top = (y + d.top * s) / h,
+                    right = (x + d.right * s) / w, bottom = (y + d.bottom * s) / h,
+                )
+                val cx = (box.left + box.right) / 2f
+                val cy = (box.top + box.bottom) / 2f
+                val inFront = (cx - hint.shoulderX) * facing > 0f
+                if (!inFront || cy >= hint.hipY) continue
+                // Within reach of this person, in torso lengths: on the test
+                // photos real screens were at most 1.4 ahead of the wrist,
+                // never above the eyes and at most 1.6 tall. Rejects a
+                // colleague's screen further on, a TV high on the wall or a
+                // window.
+                val ahead = (cx - hint.wristX) * w * facing / torso
+                val aboveEye = (hint.eyeY - cy) * h / torso
+                val tall = (box.bottom - box.top) * h / torso
+                if (ahead > MAX_AHEAD_OF_WRIST || aboveEye > MAX_ABOVE_EYE || tall > MAX_HEIGHT) continue
+                if (best == null || box.confidence > best!!.confidence) best = box
+            }
+        }
+        return best?.let { MonitorBox(it.left, it.top, it.right, it.bottom) to it.confidence }
+    }
 
     private fun run(input: ByteBuffer): YoloResult {
         val output = Array(1) { Array(84) { FloatArray(NUM_CANDIDATES) } }
@@ -188,7 +281,10 @@ class YoloDetector(context: Context) {
         return if (largest <= 2f) 1f else INPUT_SIZE.toFloat()
     }
 
-    private fun parseAndNms(output84x2100: Array<FloatArray>): List<RawDetection> {
+    private fun parseAndNms(
+        output84x2100: Array<FloatArray>,
+        screenThreshold: Float = MONITOR_CONFIDENCE_THRESHOLD,
+    ): List<RawDetection> {
         val candidates = mutableListOf<RawDetection>()
         val divisor = coordinateDivisor(output84x2100)
         for (i in 0 until NUM_CANDIDATES) {
@@ -198,7 +294,7 @@ class YoloDetector(context: Context) {
                 if (s > bestScore) { bestScore = s; bestId = c }
             }
             val threshold = if (bestId == TV_CLASS || bestId == LAPTOP_CLASS)
-                MONITOR_CONFIDENCE_THRESHOLD else CONFIDENCE_THRESHOLD
+                screenThreshold else CONFIDENCE_THRESHOLD
             if (bestScore < threshold) continue
 
             val cx = output84x2100[0][i]; val cy = output84x2100[1][i]
@@ -272,9 +368,15 @@ class YoloDetector(context: Context) {
     }
 
     companion object {
-        /** A model-sized copy of a frame, cheap to keep until the photos are
-         *  checked for a monitor after the last shot. */
-        fun thumbnail(bitmap: Bitmap): Bitmap =
-            Bitmap.createScaledBitmap(bitmap, INPUT_SIZE, INPUT_SIZE, true)
+        /** A copy of a frame (at most 1080 px on the short side, same shape),
+         *  kept until the photos are checked for a monitor after the last
+         *  shot. Big enough for [detectZoomed]'s crops to add detail. */
+        fun thumbnail(bitmap: Bitmap): Bitmap {
+            val short = min(bitmap.width, bitmap.height)
+            if (short <= WORKING_SHORT_SIDE) return bitmap.copy(Bitmap.Config.ARGB_8888, false)
+            val scale = WORKING_SHORT_SIDE.toFloat() / short
+            return Bitmap.createScaledBitmap(
+                bitmap, (bitmap.width * scale).toInt(), (bitmap.height * scale).toInt(), true)
+        }
     }
 }

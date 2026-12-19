@@ -202,6 +202,9 @@ class PoseDetectionActivity : AppCompatActivity() {
     // Clean (un-blurred, un-annotated) model-sized copies of the side shots,
     // checked for a monitor once all photos are taken (see finishWithCaptures).
     private val sideMonitorFrames = CopyOnWriteArrayList<Bitmap>()
+    // Where the person is in each side photo (null if no pose), so the
+    // monitor check can look harder in front of them (YoloDetector.detectZoomed).
+    private val sideMonitorHints = CopyOnWriteArrayList<SidePoseHint?>()
     // Height of the eye-level line in each side photo, as a fraction of the
     // photo's height from the top (the same line that is drawn on the photo).
     // Null when the eye wasn't found. Sent with the monitor's box so the backend
@@ -430,6 +433,7 @@ class PoseDetectionActivity : AppCompatActivity() {
             poseInitFailed = false
             capturedPhotos.clear()
             sideMonitorFrames.clear()
+            sideMonitorHints.clear()
             capturedEyeLevelY.clear()
             capturedAngles.clear()
             capturedRawPoses.clear()
@@ -612,6 +616,7 @@ class PoseDetectionActivity : AppCompatActivity() {
                     forceLeft = capturedAngles.firstOrNull { it != null }?.isLeftSide)
                 capturedPhotos.add(bakeSkeletonOntoPhoto(blurred, captured, angles))
                 capturedAngles.add(angles)
+                sideMonitorHints.add(angles?.let { sidePoseHint(captured, it.isLeftSide) })
                 // Same landmark the eye-level line is drawn through (drawAngles).
                 capturedEyeLevelY.add(angles?.let {
                     captured.getOrNull(if (it.isLeftSide) 2 else 5)?.y?.takeIf { y -> y in 0f..1f }
@@ -1305,6 +1310,7 @@ class PoseDetectionActivity : AppCompatActivity() {
         // here, off the UI thread. A failed check leaves the value out.
         tvCaptureStatus.text = tr(CaptureStrings.Key.CHECKING_PHOTOS)
         val sideFrames = sideMonitorFrames.toList()
+        val sideHints = sideMonitorHints.toList()
         Thread {
             val detector = try {
                 YoloDetector(this)
@@ -1312,16 +1318,24 @@ class PoseDetectionActivity : AppCompatActivity() {
                 Log.e("YoloDetector", "monitor check unavailable", t)
                 null
             }
-            fun check(frame: Bitmap): YoloResult? {
+            fun check(frame: Bitmap, hint: SidePoseHint?): YoloResult? {
                 if (detector == null) return null
                 return try {
-                    detector.detect(frame)
+                    val first = detector.detect(frame)
+                    if (first.monitorDetected || hint == null) return first
+                    // Nothing found on the whole photo: look again, zoomed in.
+                    val zoomed = detector.detectZoomed(frame, hint) ?: return first
+                    first.copy(
+                        monitorDetected = true,
+                        monitorConfidence = zoomed.second,
+                        monitorBox = zoomed.first,
+                    )
                 } catch (t: Throwable) {
                     Log.e("YoloDetector", "monitor check failed", t)
                     null
                 }
             }
-            val results = sideFrames.map { check(it) }
+            val results = sideFrames.mapIndexed { i, frame -> check(frame, sideHints.getOrNull(i)) }
             detector?.dispose()
             val sideMonitor = results.map { it?.monitorDetected }
             val sideBoxes = results.map { it?.monitorBox }
@@ -1338,6 +1352,17 @@ class PoseDetectionActivity : AppCompatActivity() {
             }
             runOnUiThread { writeCaptures(sidePhotos, scores, sideMonitor, sideBoxes) }
         }.start()
+    }
+
+    /** The pose points [YoloDetector.detectZoomed] needs, from the measured
+     *  body side; null if any of them is missing or off the photo. */
+    private fun sidePoseHint(points: List<LandmarkPoint>, left: Boolean): SidePoseHint? {
+        fun p(i: Int) = points.getOrNull(i)?.takeIf { it.x in 0f..1f && it.y in 0f..1f }
+        val shoulder = p(if (left) 11 else 12) ?: return null
+        val hip = p(if (left) 23 else 24) ?: return null
+        val wrist = p(if (left) 15 else 16) ?: return null
+        val eye = p(if (left) 2 else 5) ?: return null
+        return SidePoseHint(shoulder.x, shoulder.y, hip.y, wrist.x, wrist.y, eye.y)
     }
 
     /**

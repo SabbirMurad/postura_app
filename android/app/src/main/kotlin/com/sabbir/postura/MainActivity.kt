@@ -20,8 +20,19 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, INTEGRITY_CHANNEL)
             .setMethodCallHandler { call, result ->
-                if (call.method == "check") result.success(DeviceIntegrity.check(this))
-                else result.notImplemented()
+                when (call.method) {
+                    "check" -> result.success(DeviceIntegrity.check(this))
+                    // Saved with each assessment: which phone took the photos.
+                    "deviceInfo" -> result.success(
+                        mapOf(
+                            "platform" to "android",
+                            "brand" to android.os.Build.MANUFACTURER,
+                            "model" to android.os.Build.MODEL,
+                            "os_version" to android.os.Build.VERSION.RELEASE,
+                        )
+                    )
+                    else -> result.notImplemented()
+                }
             }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
             .setMethodCallHandler { call, result ->

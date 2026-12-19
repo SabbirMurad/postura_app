@@ -11,6 +11,16 @@ private let TV_CLASS = 62
 private let LAPTOP_CLASS = 63
 private let CONFIDENCE_THRESHOLD: Float = 0.45
 private let MONITOR_CONFIDENCE_THRESHOLD: Float = 0.30
+// The zoomed second look on a side photo (see detectZoomed) accepts a screen
+// at this confidence, but only where a screen can be: in front of the person
+// and above their hips.
+private let ZOOM_SCREEN_THRESHOLD: Float = 0.25
+// Where that screen may be, in torso lengths (shoulder to hip): see detectZoomed.
+private let MAX_AHEAD_OF_WRIST: Float = 2.0
+private let MAX_ABOVE_EYE: Float = 0.5
+private let MAX_HEIGHT: Float = 2.2
+// Working copy of a side photo kept for that check: short side in pixels.
+private let WORKING_SHORT_SIDE: CGFloat = 1080
 private let NMS_IOU_THRESHOLD: Float = 0.45
 
 private struct RawDetection {
@@ -32,11 +42,22 @@ struct MonitorBox {
     let bottom: Float
 }
 
+/// Where the person sits in a side photo, as fractions of the frame, taken
+/// from the pose on the body side being measured.
+struct SidePoseHint {
+    let shoulderX: Float
+    let shoulderY: Float
+    let hipY: Float
+    let wristX: Float
+    let wristY: Float
+    let eyeY: Float
+}
+
 struct YoloResult {
     let personDetected: Bool
-    let monitorDetected: Bool
+    var monitorDetected: Bool
     let personConfidence: Float?
-    let monitorConfidence: Float?
+    var monitorConfidence: Float?
     /// Box of the most confident monitor / laptop found, or nil if none.
     var monitorBox: MonitorBox? = nil
 }
@@ -104,10 +125,82 @@ final class YoloDetector {
         return detect(pixelBuffer: pb)
     }
 
-    /// A model-sized copy of a frame, cheap to keep until the photos are
-    /// checked for a monitor after the last shot.
+    /// A harder look for the screen on a side photo, for when `detect` found
+    /// none. A side-on monitor or laptop is only a few pixels wide once the
+    /// whole photo is shrunk to 320 px, so this runs the model on square crops
+    /// instead: two aimed at the space in front of the person (sized from
+    /// their torso) and four overlapping ones covering the photo. Each crop is
+    /// seen 2-3 times larger and without being squeezed.
+    ///
+    /// A screen counts from `ZOOM_SCREEN_THRESHOLD` if its box centre is in
+    /// front of the shoulder and above the hip; that rule rejects the chair
+    /// parts and legs under the desk the crops otherwise pick up. Same as the
+    /// Kotlin `YoloDetector.detectZoomed`.
+    ///
+    /// Returns the most confident box (fractions of the photo) and its
+    /// confidence, or nil.
+    func detectZoomed(image: UIImage, hint: SidePoseHint) -> (MonitorBox, Float)? {
+        guard let cg = image.cgImage else { return nil }
+        let w = cg.width, h = cg.height
+        let facing: Float = hint.wristX >= hint.shoulderX ? 1 : -1
+        let torso = abs(hint.hipY - hint.shoulderY) * Float(h)
+        if torso < 8 { return nil }
+        var crops: [(Int, Int, Int)] = []
+        // Aimed at the desk in front of the person: centred a little past the
+        // wrist, half-way between eye and wrist height.
+        for k: Float in [1.6, 2.4] {
+            let s = Int(min(k * torso, Float(min(w, h))))
+            if s < 32 { continue }
+            let cx = hint.wristX * Float(w) + facing * 0.35 * Float(s)
+            let cy = (hint.eyeY + hint.wristY) / 2 * Float(h)
+            crops.append((min(max(Int(cx - Float(s) / 2), 0), w - s),
+                          min(max(Int(cy - Float(s) / 2), 0), h - s), s))
+        }
+        // Four overlapping corners, 3/4 of the short side each.
+        let g = Int(Float(min(w, h)) * 0.75)
+        for y in [0, h - g] { for x in [0, w - g] { crops.append((x, y, g)) } }
+
+        var best: RawDetection?
+        for (x, y, s) in crops {
+            guard let piece = cg.cropping(to: CGRect(x: x, y: y, width: s, height: s)),
+                  let pb = YoloDetector.pixelBuffer(from: UIImage(cgImage: piece)),
+                  let found = detections(pixelBuffer: pb, screenThreshold: ZOOM_SCREEN_THRESHOLD)
+            else { continue }
+            for d in found where d.classId == TV_CLASS || d.classId == LAPTOP_CLASS {
+                // Back to fractions of the whole photo.
+                let box = RawDetection(
+                    classId: d.classId, confidence: d.confidence,
+                    left: (Float(x) + d.left * Float(s)) / Float(w),
+                    top: (Float(y) + d.top * Float(s)) / Float(h),
+                    right: (Float(x) + d.right * Float(s)) / Float(w),
+                    bottom: (Float(y) + d.bottom * Float(s)) / Float(h))
+                let cx = (box.left + box.right) / 2
+                let cy = (box.top + box.bottom) / 2
+                if (cx - hint.shoulderX) * facing <= 0 || cy >= hint.hipY { continue }
+                // Within reach of this person, in torso lengths: on the test
+                // photos real screens were at most 1.4 ahead of the wrist,
+                // never above the eyes and at most 1.6 tall. Rejects a
+                // colleague's screen further on, a TV high on the wall or a
+                // window.
+                let ahead = (cx - hint.wristX) * Float(w) * facing / torso
+                let aboveEye = (hint.eyeY - cy) * Float(h) / torso
+                let tall = (box.bottom - box.top) * Float(h) / torso
+                if ahead > MAX_AHEAD_OF_WRIST || aboveEye > MAX_ABOVE_EYE || tall > MAX_HEIGHT { continue }
+                if best == nil || box.confidence > best!.confidence { best = box }
+            }
+        }
+        guard let b = best else { return nil }
+        return (MonitorBox(left: b.left, top: b.top, right: b.right, bottom: b.bottom), b.confidence)
+    }
+
+    /// A copy of a frame (at most 1080 px on the short side, same shape),
+    /// kept until the photos are checked for a monitor after the last shot.
+    /// Big enough for `detectZoomed`'s crops to add detail.
     static func thumbnail(_ image: UIImage) -> UIImage {
-        let size = CGSize(width: INPUT_SIZE, height: INPUT_SIZE)
+        let short = min(image.size.width, image.size.height)
+        let scale = short > WORKING_SHORT_SIDE ? WORKING_SHORT_SIDE / short : 1
+        let size = CGSize(width: (image.size.width * scale).rounded(),
+                          height: (image.size.height * scale).rounded())
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         return UIGraphicsImageRenderer(size: size, format: format).image { _ in
@@ -137,11 +230,18 @@ final class YoloDetector {
     }
 
     func detect(pixelBuffer: CVPixelBuffer) -> YoloResult {
-        let failResult = YoloResult(personDetected: false, monitorDetected: false,
-                                     personConfidence: nil, monitorConfidence: nil)
+        guard let found = detections(pixelBuffer: pixelBuffer,
+                                     screenThreshold: MONITOR_CONFIDENCE_THRESHOLD) else {
+            return YoloResult(personDetected: false, monitorDetected: false,
+                              personConfidence: nil, monitorConfidence: nil)
+        }
+        return buildResult(found)
+    }
 
+    /// Runs the model once; nil if inference fails.
+    private func detections(pixelBuffer: CVPixelBuffer, screenThreshold: Float) -> [RawDetection]? {
         guard let inputTensor = TfLiteInterpreterGetInputTensor(interpreter, 0) else {
-            return failResult
+            return nil
         }
         var input = buildInputTensor(pixelBuffer)
         let inputCopyStatus = input.withUnsafeMutableBufferPointer { buf in
@@ -150,7 +250,7 @@ final class YoloDetector {
         guard inputCopyStatus == 0, TfLiteInterpreterInvoke(interpreter) == 0,
               let outputTensor = TfLiteInterpreterGetOutputTensor(interpreter, 0) else {
             NSLog("\(TAG): inference failed")
-            return failResult
+            return nil
         }
 
         let byteSize = TfLiteTensorByteSize(outputTensor)
@@ -162,9 +262,9 @@ final class YoloDetector {
         // model must not read out of bounds.
         guard outputCopyStatus == 0, floats.count >= (4 + NUM_CLASSES) * NUM_CANDIDATES else {
             NSLog("\(TAG): failed to read output tensor")
-            return failResult
+            return nil
         }
-        return buildResult(parseAndNms(floats))
+        return parseAndNms(floats, screenThreshold: screenThreshold)
     }
 
     // Samples the upright BGRA buffer into a [1,320,320,3] float tensor (RGB, 0–1).
@@ -213,7 +313,7 @@ final class YoloDetector {
         return largest <= 2 ? 1 : Float(INPUT_SIZE)
     }
 
-    private func parseAndNms(_ out: [Float]) -> [RawDetection] {
+    private func parseAndNms(_ out: [Float], screenThreshold: Float) -> [RawDetection] {
         // out is flat [1,84,2100]; value at logical [c][i] == out[c * NUM_CANDIDATES + i]
         var candidates: [RawDetection] = []
         let divisor = coordinateDivisor(out)
@@ -226,7 +326,7 @@ final class YoloDetector {
                 if s > bestScore { bestScore = s; bestId = c }
             }
             let threshold = (bestId == TV_CLASS || bestId == LAPTOP_CLASS)
-                ? MONITOR_CONFIDENCE_THRESHOLD : CONFIDENCE_THRESHOLD
+                ? screenThreshold : CONFIDENCE_THRESHOLD
             if bestScore < threshold { continue }
 
             let cx = out[0 * NUM_CANDIDATES + i]
