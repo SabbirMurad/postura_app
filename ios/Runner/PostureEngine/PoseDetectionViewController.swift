@@ -1219,15 +1219,22 @@ final class PoseDetectionViewController: UIViewController {
                 guard let detector = detector,
                       var result = detector.detect(image: frame) else { return nil }
                 // More than one screen: keep the one in the person's line of
-                // sight, not the one the model is surest of.
-                if result.monitorDetected, frame.size.height > 0,
-                   let pick = YoloDetector.pickInLineOfSight(
-                       result.screens, hint: hint,
-                       aspect: Float(frame.size.width / frame.size.height)) {
-                    result.monitorConfidence = pick.confidence
-                    result.monitorBox = pick.box
+                // sight, not the one the model is surest of. None kept when
+                // every screen found is behind the person.
+                if result.monitorDetected, frame.size.height > 0 {
+                    if let pick = YoloDetector.pickInLineOfSight(
+                        result.screens, hint: hint,
+                        aspect: Float(frame.size.width / frame.size.height)) {
+                        result.monitorConfidence = pick.confidence
+                        result.monitorBox = pick.box
+                    } else {
+                        result.monitorDetected = false
+                        result.monitorConfidence = nil
+                        result.monitorBox = nil
+                    }
                 }
-                // Nothing found on the whole photo: look again, zoomed in.
+                // No screen in front of the person on the whole photo: look
+                // again, zoomed in.
                 if !result.monitorDetected, let hint = hint,
                    let zoomed = detector.detectZoomed(image: frame, hint: hint) {
                     result.monitorDetected = true

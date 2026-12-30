@@ -208,9 +208,12 @@ final class YoloDetector {
     /// whichever the model was surest of. Boxes on the same screen count
     /// once, as the more confident box.
     ///
-    /// Falls back to the most confident screen when none is within reach (as
-    /// before this rule). `aspect` is the photo's width / height. Same as the
-    /// Kotlin `YoloDetector.pickInLineOfSight`.
+    /// A screen behind the person (centre behind the shoulder) is never kept:
+    /// its height says nothing about their own screen. With screens in front
+    /// but none within reach, the most confident of those is kept; with none
+    /// in front, nil. Without a pose, the most confident screen. `aspect` is
+    /// the photo's width / height. Same as the Kotlin
+    /// `YoloDetector.pickInLineOfSight`.
     static func pickInLineOfSight(_ screens: [ScreenDetection], hint: SidePoseHint?,
                                   aspect: Float) -> ScreenDetection? {
         let byConfidence = screens.sorted { $0.confidence > $1.confidence }
@@ -221,13 +224,15 @@ final class YoloDetector {
             distinct.append(s)
         }
         let facing: Float = hint.wristX >= hint.shoulderX ? 1 : -1
+        let inFront = distinct.filter { (($0.box.left + $0.box.right) / 2 - hint.shoulderX) * facing > 0 }
+        guard let mostConfidentInFront = inFront.first else { return nil }
         func offSight(_ b: MonitorBox) -> Float {
             let dx = ((b.left + b.right) / 2 - hint.eyeX) * aspect * facing
             let dy = (b.top + b.bottom) / 2 - hint.eyeY
             return abs(atan2(dy, dx) * 180 / Float.pi - GAZE_DOWN_DEGREES)
         }
-        return distinct.filter { withinReach($0.box, hint: hint, aspect: aspect) }
-            .min { offSight($0.box) < offSight($1.box) } ?? mostConfident
+        return inFront.filter { withinReach($0.box, hint: hint, aspect: aspect) }
+            .min { offSight($0.box) < offSight($1.box) } ?? mostConfidentInFront
     }
 
     /// Whether a screen can be this person's own, in torso lengths (shoulder

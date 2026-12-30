@@ -1325,15 +1325,19 @@ class PoseDetectionActivity : AppCompatActivity() {
                     if (first.monitorDetected) {
                         // More than one screen: keep the one in the person's
                         // line of sight, not the one the model is surest of.
+                        // Null when every screen found is behind the person.
                         val aspect = frame.width.toFloat() / frame.height
                         val pick = YoloDetector.pickInLineOfSight(first.screens, hint, aspect)
-                            ?: return first
-                        return first.copy(monitorConfidence = pick.confidence, monitorBox = pick.box)
+                        if (pick != null) {
+                            return first.copy(monitorConfidence = pick.confidence, monitorBox = pick.box)
+                        }
                     }
-                    if (hint == null) return first
-                    // Nothing found on the whole photo: look again, zoomed in.
-                    val zoomed = detector.detectZoomed(frame, hint) ?: return first
-                    first.copy(
+                    val none = first.copy(monitorDetected = false, monitorConfidence = null, monitorBox = null)
+                    if (hint == null) return none
+                    // No screen in front of the person on the whole photo:
+                    // look again, zoomed in.
+                    val zoomed = detector.detectZoomed(frame, hint) ?: return none
+                    none.copy(
                         monitorDetected = true,
                         monitorConfidence = zoomed.second,
                         monitorBox = zoomed.first,

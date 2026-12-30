@@ -385,8 +385,11 @@ class YoloDetector(context: Context) {
          * than whichever the model was surest of. Boxes on the same screen
          * count once, as the more confident box.
          *
-         * Falls back to the most confident screen when none is within reach
-         * (as before this rule). [aspect] is the photo's width / height.
+         * A screen behind the person (centre behind the shoulder) is never
+         * kept: its height says nothing about their own screen. With screens
+         * in front but none within reach, the most confident of those is kept;
+         * with none in front, null. Without a pose, the most confident screen.
+         * [aspect] is the photo's width / height.
          */
         fun pickInLineOfSight(
             screens: List<ScreenDetection>,
@@ -401,13 +404,15 @@ class YoloDetector(context: Context) {
                 if (distinct.none { sameScreen(it.box, s.box) }) distinct.add(s)
             }
             val facing = if (hint.wristX >= hint.shoulderX) 1f else -1f
+            val inFront = distinct.filter { ((it.box.left + it.box.right) / 2f - hint.shoulderX) * facing > 0f }
+            if (inFront.isEmpty()) return null
             fun offSight(b: MonitorBox): Double {
                 val dx = ((b.left + b.right) / 2f - hint.eyeX) * aspect * facing
                 val dy = (b.top + b.bottom) / 2f - hint.eyeY
                 return abs(Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())) - GAZE_DOWN_DEGREES)
             }
-            return distinct.filter { withinReach(it.box, hint, aspect) }
-                .minByOrNull { offSight(it.box) } ?: mostConfident
+            return inFront.filter { withinReach(it.box, hint, aspect) }
+                .minByOrNull { offSight(it.box) } ?: inFront.first()
         }
 
         /**
