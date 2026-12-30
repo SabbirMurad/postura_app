@@ -64,6 +64,7 @@ class _WorkstationQuestionnaireScreenState
   void _restore(ChecklistAnswers c) {
     final a = c.answers;
     _frontPhotoAvailable = a.frontPhotoAvailable;
+    _screenSetup = a.screenSetup;
     _armrestTooWide = a.armrestTooWide;
     _wristDeviation = a.keyboardDeviation;
     _chairHeightAdjustable = !a.chairHeightNonAdjustable;
@@ -107,6 +108,10 @@ class _WorkstationQuestionnaireScreenState
   bool _frontPhotoAvailable = true;
   bool _armrestTooWide = false;
   bool _wristDeviation = false;
+
+  // "What do you work on?" Asked in every mode (the camera needs it even for a
+  // photos-only scan); no default, so it must be answered.
+  ScreenSetup? _screenSetup;
 
   // Section A — Chair
   bool _chairHeightAdjustable = true;
@@ -166,6 +171,7 @@ class _WorkstationQuestionnaireScreenState
 
   WorkstationAnswers _answers() => WorkstationAnswers(
     frontPhotoAvailable: _frontPhotoAvailable,
+    screenSetup: _screenSetup,
     // Only answered when there's no front photo; otherwise the camera
     // measures these and the native scorer overrides them.
     armrestTooWide:
@@ -209,6 +215,14 @@ class _WorkstationQuestionnaireScreenState
   );
 
   void _continue() {
+    if (_screenSetup == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.asmScreenSetupRequired),
+        ),
+      );
+      return;
+    }
     if (_isReview) {
       Navigator.of(context).pop(
         ChecklistAnswers(
@@ -226,7 +240,10 @@ class _WorkstationQuestionnaireScreenState
       // Only the front-photo answer is needed now: it decides whether the
       // camera takes the front shot.
       notifier.setWorkstationAnswers(
-        WorkstationAnswers(frontPhotoAvailable: _frontPhotoAvailable),
+        WorkstationAnswers(
+          frontPhotoAvailable: _frontPhotoAvailable,
+          screenSetup: _screenSetup,
+        ),
       );
     } else {
       notifier.setWorkstationAnswers(_answers());
@@ -318,6 +335,22 @@ class _WorkstationQuestionnaireScreenState
                   (v) => setState(() => _frontPhotoAvailable = v),
                 ),
               ],
+
+              _SectionHeader(loc.asmSectionScreen),
+              QuestionCard(
+                number: ++q,
+                label: loc.asmQuestionScreenSetup,
+                answer: _Segments<ScreenSetup>(
+                  segments: {
+                    ScreenSetup.laptop: loc.asmScreenLaptop,
+                    ScreenSetup.laptopMonitor: loc.asmScreenLaptopMonitor,
+                    ScreenSetup.monitor: loc.asmScreenMonitor,
+                    ScreenSetup.twoMonitors: loc.asmScreenTwoMonitors,
+                  },
+                  selected: _screenSetup,
+                  onChanged: (v) => setState(() => _screenSetup = v),
+                ),
+              ),
 
               if (!_photosOnly) ...[
                 _SectionHeader(loc.asmSectionChair),
@@ -663,7 +696,8 @@ class _BoolQuestion extends StatelessWidget {
 
 class _Segments<T> extends StatelessWidget {
   final Map<T, String> segments;
-  final T selected;
+  // Null: nothing chosen yet (only for questions without a default).
+  final T? selected;
   final ValueChanged<T> onChanged;
   const _Segments({
     required this.segments,

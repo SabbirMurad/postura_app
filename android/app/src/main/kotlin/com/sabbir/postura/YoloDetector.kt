@@ -73,8 +73,25 @@ data class SidePoseHint(
     val eyeY: Float,
 )
 
-/** One monitor / laptop found in a frame. */
-data class ScreenDetection(val box: MonitorBox, val confidence: Float)
+/** One monitor / laptop found in a frame; [isLaptop] is the model's label
+ *  (laptop vs monitor/TV), which is often wrong for a screen seen side-on. */
+data class ScreenDetection(val box: MonitorBox, val confidence: Float, val isLaptop: Boolean)
+
+/** The kind of screen the person said they work on (questionnaire
+ *  `screen_setup`), preferred when a photo shows more than one. */
+enum class ScreenKind {
+    MONITOR, LAPTOP;
+
+    companion object {
+        /** laptop -> LAPTOP; laptop + monitor, one or two monitors -> MONITOR
+         *  (with a monitor, that is where people look); else null. */
+        fun fromScreenSetup(value: String?): ScreenKind? = when (value) {
+            "laptop" -> LAPTOP
+            "laptop_monitor", "monitor", "two_monitors" -> MONITOR
+            else -> null
+        }
+    }
+}
 
 data class YoloResult(
     val personDetected: Boolean,
@@ -141,7 +158,7 @@ class YoloDetector(context: Context) {
      * Returns the box nearest the person's line of sight (see
      * [pickInLineOfSight]), as fractions of the photo, or null.
      */
-    fun detectZoomed(bitmap: Bitmap, hint: SidePoseHint): Pair<MonitorBox, Float>? {
+    fun detectZoomed(bitmap: Bitmap, hint: SidePoseHint, prefer: ScreenKind? = null): Pair<MonitorBox, Float>? {
         val w = bitmap.width; val h = bitmap.height
         val facing = if (hint.wristX >= hint.shoulderX) 1f else -1f
         val torso = abs(hint.hipY - hint.shoulderY) * h
@@ -178,11 +195,12 @@ class YoloDetector(context: Context) {
                     right = (x + d.right * s) / w, bottom = (y + d.bottom * s) / h,
                 )
                 val screen = ScreenDetection(
-                    MonitorBox(box.left, box.top, box.right, box.bottom), box.confidence)
+                    MonitorBox(box.left, box.top, box.right, box.bottom), box.confidence,
+                    isLaptop = box.classId == LAPTOP_CLASS)
                 if (withinReach(screen.box, hint, w.toFloat() / h)) found.add(screen)
             }
         }
-        val best = pickInLineOfSight(found, hint, w.toFloat() / h) ?: return null
+        val best = pickInLineOfSight(found, hint, w.toFloat() / h, prefer) ?: return null
         return best.box to best.confidence
     }
 
@@ -358,7 +376,8 @@ class YoloDetector(context: Context) {
             }
             if (d.classId == TV_CLASS || d.classId == LAPTOP_CLASS) {
                 hasMonitor = true
-                screens.add(ScreenDetection(MonitorBox(d.left, d.top, d.right, d.bottom), d.confidence))
+                screens.add(ScreenDetection(MonitorBox(d.left, d.top, d.right, d.bottom), d.confidence,
+                    isLaptop = d.classId == LAPTOP_CLASS))
                 if (monitorConf == null || d.confidence > monitorConf!!) {
                     monitorConf = d.confidence
                     monitorBox = MonitorBox(d.left, d.top, d.right, d.bottom)
@@ -389,22 +408,31 @@ class YoloDetector(context: Context) {
          * kept: its height says nothing about their own screen. With screens
          * in front but none within reach, the most confident of those is kept;
          * with none in front, null. Without a pose, the most confident screen.
-         * [aspect] is the photo's width / height.
+         *
+         * [prefer] is the kind the person said they work on: when screens of
+         * both kinds are left, only that kind competes. A lone screen is kept
+         * whatever its label, since the model often calls a side-on monitor a
+         * laptop. [aspect] is the photo's width / height.
          */
         fun pickInLineOfSight(
             screens: List<ScreenDetection>,
             hint: SidePoseHint?,
             aspect: Float,
+            prefer: ScreenKind? = null,
         ): ScreenDetection? {
+            fun preferred(list: List<ScreenDetection>): List<ScreenDetection> =
+                if (prefer == null) list
+                else list.filter { it.isLaptop == (prefer == ScreenKind.LAPTOP) }.ifEmpty { list }
             val byConfidence = screens.sortedByDescending { it.confidence }
-            val mostConfident = byConfidence.firstOrNull() ?: return null
-            if (hint == null) return mostConfident
+            if (byConfidence.isEmpty()) return null
+            if (hint == null) return preferred(byConfidence).first()
             val distinct = mutableListOf<ScreenDetection>()
             for (s in byConfidence) {
                 if (distinct.none { sameScreen(it.box, s.box) }) distinct.add(s)
             }
             val facing = if (hint.wristX >= hint.shoulderX) 1f else -1f
-            val inFront = distinct.filter { ((it.box.left + it.box.right) / 2f - hint.shoulderX) * facing > 0f }
+            val inFront = preferred(
+                distinct.filter { ((it.box.left + it.box.right) / 2f - hint.shoulderX) * facing > 0f })
             if (inFront.isEmpty()) return null
             fun offSight(b: MonitorBox): Double {
                 val dx = ((b.left + b.right) / 2f - hint.eyeX) * aspect * facing

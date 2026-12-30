@@ -10,6 +10,26 @@ enum DeskDuration { short, medium, long }
 /// direction.
 enum MonitorHeightDirection { below, atEyeLevel, above }
 
+/// "What do you work on?" Never scored. The native camera uses it to pick the
+/// person's own screen when a side photo shows more than one (prefers the
+/// monitor or the laptop accordingly), and the ergonomist sees it.
+enum ScreenSetup { laptop, laptopMonitor, monitor, twoMonitors }
+
+String screenSetupWire(ScreenSetup s) => switch (s) {
+  ScreenSetup.laptop => 'laptop',
+  ScreenSetup.laptopMonitor => 'laptop_monitor',
+  ScreenSetup.monitor => 'monitor',
+  ScreenSetup.twoMonitors => 'two_monitors',
+};
+
+ScreenSetup? screenSetupFromWire(Object? v) => switch (v) {
+  'laptop' => ScreenSetup.laptop,
+  'laptop_monitor' => ScreenSetup.laptopMonitor,
+  'monitor' => ScreenSetup.monitor,
+  'two_monitors' => ScreenSetup.twoMonitors,
+  _ => null,
+};
+
 /// Manual answers to the ROSA checklist items the camera can't see.
 /// Field names mirror the official ROSA form's +1/+2 modifiers.
 ///
@@ -22,6 +42,10 @@ class WorkstationAnswers {
   /// ignores the values here. When false, the front shot is skipped and those
   /// two come from the questionnaire instead.
   final bool frontPhotoAvailable;
+
+  /// What the person works on; null when not answered (scans from before the
+  /// question). Sent as `screen_setup`.
+  final ScreenSetup? screenSetup;
 
   // Section A — Chair
   final bool chairHeightNonAdjustable;
@@ -82,6 +106,7 @@ class WorkstationAnswers {
 
   const WorkstationAnswers({
     this.frontPhotoAvailable = true,
+    this.screenSetup,
     this.chairHeightNonAdjustable = false,
     this.insufficientUnderDeskSpace = false,
     this.seatDepthFit = SeatDepthFit.ok,
@@ -120,6 +145,7 @@ class WorkstationAnswers {
 
   WorkstationAnswers copyWith({
     bool? frontPhotoAvailable,
+    ScreenSetup? screenSetup,
     bool? chairHeightNonAdjustable,
     bool? insufficientUnderDeskSpace,
     SeatDepthFit? seatDepthFit,
@@ -157,6 +183,7 @@ class WorkstationAnswers {
   }) {
     return WorkstationAnswers(
       frontPhotoAvailable: frontPhotoAvailable ?? this.frontPhotoAvailable,
+      screenSetup: screenSetup ?? this.screenSetup,
       chairHeightNonAdjustable:
           chairHeightNonAdjustable ?? this.chairHeightNonAdjustable,
       insufficientUnderDeskSpace:
@@ -208,6 +235,7 @@ class WorkstationAnswers {
     int n(String key, int fallback) => m[key] is num ? (m[key] as num).toInt() : fallback;
     return WorkstationAnswers(
       frontPhotoAvailable: b('front_photo_available', true),
+      screenSetup: screenSetupFromWire(m['screen_setup']),
       chairHeightNonAdjustable: b('chair_height_non_adjustable', false),
       insufficientUnderDeskSpace: b('insufficient_under_desk_space', false),
       seatDepthFit: switch (m['seat_depth_direction']) {
@@ -263,6 +291,7 @@ class WorkstationAnswers {
 
   Map<String, dynamic> toMap() => {
     'front_photo_available': frontPhotoAvailable,
+    'screen_setup': screenSetup == null ? null : screenSetupWire(screenSetup!),
     'chair_height_non_adjustable': chairHeightNonAdjustable,
     'insufficient_under_desk_space': insufficientUnderDeskSpace,
     'seat_depth_score': seatDepthFit == SeatDepthFit.ok ? 1 : 2,

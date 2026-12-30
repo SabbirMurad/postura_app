@@ -43,12 +43,13 @@ import UIKit
           let answers = call.arguments as? [String: Any]
           let mods = RosaScorer.WorkstationModifiers.fromMap(answers)
           let frontPhotoAvailable = answers?["front_photo_available"] as? Bool ?? true
+          let preferredScreen = ScreenKind.fromScreenSetup(answers?["screen_setup"] as? String)
           // The app's selected language, for the capture screen's own text
           // (normalized there; missing or unsupported falls back to English).
           let language = answers?["language"] as? String
           let vc = PoseDetectionViewController(
             workstationModifiers: mods, frontPhotoAvailable: frontPhotoAvailable,
-            language: language)
+            preferredScreen: preferredScreen, language: language)
           vc.onComplete = { detectionResult in
             // nil on cancel, else ["side_captures": [[String: Any]],
             // "front_capture": [String: Any]?] (see finishWithCaptures)

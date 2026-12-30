@@ -27,14 +27,18 @@ final class PoseDetectionViewController: UIViewController {
     /// False when the user said a front-view photo can't be taken: the front phase
     /// is skipped and armrestTooWide / keyboardDeviation come from the answers.
     private let frontPhotoAvailable: Bool
+    /// The kind of screen the person said they work on (questionnaire
+    /// screen_setup); preferred when a side photo shows more than one.
+    private let preferredScreen: ScreenKind?
     /// The app's language for the on-screen text (see CaptureStrings). Text baked
     /// into the saved photos stays English.
     private let language: String
 
     init(workstationModifiers: RosaScorer.WorkstationModifiers, frontPhotoAvailable: Bool = true,
-         language: String? = nil) {
+         preferredScreen: ScreenKind? = nil, language: String? = nil) {
         self.workstationModifiers = workstationModifiers
         self.frontPhotoAvailable = frontPhotoAvailable
+        self.preferredScreen = preferredScreen
         self.language = CaptureStrings.normalize(language)
         super.init(nibName: nil, bundle: nil)
         modalPresentationStyle = .fullScreen
@@ -1213,6 +1217,7 @@ final class PoseDetectionViewController: UIViewController {
         tvCaptureStatus.text = tr(.checkingPhotos)
         let sideFrames = sideMonitorFrames
         let sideHints = sideMonitorHints
+        let preferredScreen = self.preferredScreen
         DispatchQueue.global(qos: .userInitiated).async {
             let detector = YoloDetector()
             func check(_ frame: UIImage, _ hint: SidePoseHint?) -> YoloResult? {
@@ -1224,7 +1229,8 @@ final class PoseDetectionViewController: UIViewController {
                 if result.monitorDetected, frame.size.height > 0 {
                     if let pick = YoloDetector.pickInLineOfSight(
                         result.screens, hint: hint,
-                        aspect: Float(frame.size.width / frame.size.height)) {
+                        aspect: Float(frame.size.width / frame.size.height),
+                        prefer: preferredScreen) {
                         result.monitorConfidence = pick.confidence
                         result.monitorBox = pick.box
                     } else {
@@ -1236,7 +1242,8 @@ final class PoseDetectionViewController: UIViewController {
                 // No screen in front of the person on the whole photo: look
                 // again, zoomed in.
                 if !result.monitorDetected, let hint = hint,
-                   let zoomed = detector.detectZoomed(image: frame, hint: hint) {
+                   let zoomed = detector.detectZoomed(image: frame, hint: hint,
+                                                      prefer: preferredScreen) {
                     result.monitorDetected = true
                     result.monitorConfidence = zoomed.1
                     result.monitorBox = zoomed.0

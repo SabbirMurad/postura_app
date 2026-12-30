@@ -1193,6 +1193,27 @@ class AppLocalizationsNl extends AppLocalizations {
   String get asmQuestionFrontPhotoPossible => 'Kan er een foto van voren worden gemaakt?';
 
   @override
+  String get asmSectionScreen => 'Scherm';
+
+  @override
+  String get asmQuestionScreenSetup => 'Waarop werk je?';
+
+  @override
+  String get asmScreenLaptop => 'Alleen laptop';
+
+  @override
+  String get asmScreenLaptopMonitor => 'Laptop + externe monitor';
+
+  @override
+  String get asmScreenMonitor => 'Eén monitor';
+
+  @override
+  String get asmScreenTwoMonitors => 'Twee monitoren';
+
+  @override
+  String get asmScreenSetupRequired => 'Beantwoord eerst \"Waarop werk je?\".';
+
+  @override
   String get asmSectionChair => 'Stoel';
 
   @override

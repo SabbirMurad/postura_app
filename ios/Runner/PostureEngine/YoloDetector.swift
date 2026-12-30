@@ -61,10 +61,28 @@ struct SidePoseHint {
     let eyeY: Float
 }
 
-/// One monitor / laptop found in a frame.
+/// One monitor / laptop found in a frame; `isLaptop` is the model's label
+/// (laptop vs monitor/TV), which is often wrong for a screen seen side-on.
 struct ScreenDetection {
     let box: MonitorBox
     let confidence: Float
+    let isLaptop: Bool
+}
+
+/// The kind of screen the person said they work on (questionnaire
+/// `screen_setup`), preferred when a photo shows more than one.
+enum ScreenKind {
+    case monitor, laptop
+
+    /// laptop -> .laptop; laptop + monitor, one or two monitors -> .monitor
+    /// (with a monitor, that is where people look); else nil.
+    static func fromScreenSetup(_ value: String?) -> ScreenKind? {
+        switch value {
+        case "laptop": return .laptop
+        case "laptop_monitor", "monitor", "two_monitors": return .monitor
+        default: return nil
+        }
+    }
 }
 
 struct YoloResult {
@@ -156,7 +174,8 @@ final class YoloDetector {
     /// Returns the box nearest the person's line of sight (see
     /// `pickInLineOfSight`), as fractions of the photo, and its confidence,
     /// or nil.
-    func detectZoomed(image: UIImage, hint: SidePoseHint) -> (MonitorBox, Float)? {
+    func detectZoomed(image: UIImage, hint: SidePoseHint,
+                      prefer: ScreenKind? = nil) -> (MonitorBox, Float)? {
         guard let cg = image.cgImage else { return nil }
         let w = cg.width, h = cg.height
         let facing: Float = hint.wristX >= hint.shoulderX ? 1 : -1
@@ -192,11 +211,13 @@ final class YoloDetector {
                     right: (Float(x) + d.right * Float(s)) / Float(w),
                     bottom: (Float(y) + d.bottom * Float(s)) / Float(h))
                 if YoloDetector.withinReach(box, hint: hint, aspect: aspect) {
-                    inReach.append(ScreenDetection(box: box, confidence: d.confidence))
+                    inReach.append(ScreenDetection(box: box, confidence: d.confidence,
+                                                   isLaptop: d.classId == LAPTOP_CLASS))
                 }
             }
         }
-        guard let best = YoloDetector.pickInLineOfSight(inReach, hint: hint, aspect: aspect) else { return nil }
+        guard let best = YoloDetector.pickInLineOfSight(inReach, hint: hint, aspect: aspect,
+                                                        prefer: prefer) else { return nil }
         return (best.box, best.confidence)
     }
 
@@ -211,20 +232,31 @@ final class YoloDetector {
     /// A screen behind the person (centre behind the shoulder) is never kept:
     /// its height says nothing about their own screen. With screens in front
     /// but none within reach, the most confident of those is kept; with none
-    /// in front, nil. Without a pose, the most confident screen. `aspect` is
-    /// the photo's width / height. Same as the Kotlin
+    /// in front, nil. Without a pose, the most confident screen.
+    ///
+    /// `prefer` is the kind the person said they work on: when screens of both
+    /// kinds are left, only that kind competes. A lone screen is kept whatever
+    /// its label, since the model often calls a side-on monitor a laptop.
+    /// `aspect` is the photo's width / height. Same as the Kotlin
     /// `YoloDetector.pickInLineOfSight`.
     static func pickInLineOfSight(_ screens: [ScreenDetection], hint: SidePoseHint?,
-                                  aspect: Float) -> ScreenDetection? {
+                                  aspect: Float,
+                                  prefer: ScreenKind? = nil) -> ScreenDetection? {
+        func preferred(_ list: [ScreenDetection]) -> [ScreenDetection] {
+            guard let prefer = prefer else { return list }
+            let kind = list.filter { $0.isLaptop == (prefer == .laptop) }
+            return kind.isEmpty ? list : kind
+        }
         let byConfidence = screens.sorted { $0.confidence > $1.confidence }
-        guard let mostConfident = byConfidence.first else { return nil }
-        guard let hint = hint else { return mostConfident }
+        if byConfidence.isEmpty { return nil }
+        guard let hint = hint else { return preferred(byConfidence).first }
         var distinct: [ScreenDetection] = []
         for s in byConfidence where !distinct.contains(where: { sameScreen($0.box, s.box) }) {
             distinct.append(s)
         }
         let facing: Float = hint.wristX >= hint.shoulderX ? 1 : -1
-        let inFront = distinct.filter { (($0.box.left + $0.box.right) / 2 - hint.shoulderX) * facing > 0 }
+        let inFront = preferred(
+            distinct.filter { (($0.box.left + $0.box.right) / 2 - hint.shoulderX) * facing > 0 })
         guard let mostConfidentInFront = inFront.first else { return nil }
         func offSight(_ b: MonitorBox) -> Float {
             let dx = ((b.left + b.right) / 2 - hint.eyeX) * aspect * facing
@@ -462,7 +494,7 @@ final class YoloDetector {
                 hasMonitor = true
                 screens.append(ScreenDetection(
                     box: MonitorBox(left: d.left, top: d.top, right: d.right, bottom: d.bottom),
-                    confidence: d.confidence))
+                    confidence: d.confidence, isLaptop: d.classId == LAPTOP_CLASS))
                 if monitorConf == nil || d.confidence > monitorConf! {
                     monitorConf = d.confidence
                     monitorBox = MonitorBox(left: d.left, top: d.top, right: d.right, bottom: d.bottom)

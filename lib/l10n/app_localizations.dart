@@ -2466,6 +2466,48 @@ abstract class AppLocalizations {
   /// Workstation questionnaire, section header
   ///
   /// In en, this message translates to:
+  /// **'Screen'**
+  String get asmSectionScreen;
+
+  /// Workstation questionnaire: which screens the person works on; the camera uses it to pick their screen in the photos
+  ///
+  /// In en, this message translates to:
+  /// **'What do you work on?'**
+  String get asmQuestionScreenSetup;
+
+  /// Answer to asmQuestionScreenSetup
+  ///
+  /// In en, this message translates to:
+  /// **'Laptop only'**
+  String get asmScreenLaptop;
+
+  /// Answer to asmQuestionScreenSetup
+  ///
+  /// In en, this message translates to:
+  /// **'Laptop + external monitor'**
+  String get asmScreenLaptopMonitor;
+
+  /// Answer to asmQuestionScreenSetup
+  ///
+  /// In en, this message translates to:
+  /// **'One monitor'**
+  String get asmScreenMonitor;
+
+  /// Answer to asmQuestionScreenSetup
+  ///
+  /// In en, this message translates to:
+  /// **'Two monitors'**
+  String get asmScreenTwoMonitors;
+
+  /// Shown when Continue is tapped before asmQuestionScreenSetup is answered
+  ///
+  /// In en, this message translates to:
+  /// **'Please answer \"What do you work on?\" first.'**
+  String get asmScreenSetupRequired;
+
+  /// Workstation questionnaire, section header
+  ///
+  /// In en, this message translates to:
   /// **'Chair'**
   String get asmSectionChair;
 

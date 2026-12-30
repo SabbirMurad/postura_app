@@ -220,6 +220,9 @@ class PoseDetectionActivity : AppCompatActivity() {
     // False when the user said a front-view photo can't be taken: the front phase
     // is skipped and armrestTooWide / keyboardDeviation come from the answers.
     private var frontPhotoAvailable = true
+    // The kind of screen the person said they work on (questionnaire
+    // screen_setup); preferred when a side photo shows more than one.
+    private var preferredScreen: ScreenKind? = null
     private val TOTAL_SHOTS_NEEDED = 3
 
     /** The app's language for the on-screen text (see CaptureStrings). Text baked
@@ -333,6 +336,8 @@ class PoseDetectionActivity : AppCompatActivity() {
             val map = mutableMapOf<String, Any>()
             obj.keys().forEach { key -> map[key] = obj.get(key) }
             frontPhotoAvailable = obj.optBoolean("front_photo_available", true)
+            preferredScreen = ScreenKind.fromScreenSetup(
+                if (obj.isNull("screen_setup")) null else obj.optString("screen_setup"))
             RosaScorer.WorkstationModifiers.fromMap(map)
         } else {
             RosaScorer.WorkstationModifiers()
@@ -1327,7 +1332,7 @@ class PoseDetectionActivity : AppCompatActivity() {
                         // line of sight, not the one the model is surest of.
                         // Null when every screen found is behind the person.
                         val aspect = frame.width.toFloat() / frame.height
-                        val pick = YoloDetector.pickInLineOfSight(first.screens, hint, aspect)
+                        val pick = YoloDetector.pickInLineOfSight(first.screens, hint, aspect, preferredScreen)
                         if (pick != null) {
                             return first.copy(monitorConfidence = pick.confidence, monitorBox = pick.box)
                         }
@@ -1336,7 +1341,7 @@ class PoseDetectionActivity : AppCompatActivity() {
                     if (hint == null) return none
                     // No screen in front of the person on the whole photo:
                     // look again, zoomed in.
-                    val zoomed = detector.detectZoomed(frame, hint) ?: return none
+                    val zoomed = detector.detectZoomed(frame, hint, preferredScreen) ?: return none
                     none.copy(
                         monitorDetected = true,
                         monitorConfidence = zoomed.second,

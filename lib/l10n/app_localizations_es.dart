@@ -1193,6 +1193,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get asmQuestionFrontPhotoPossible => '¿Se puede tomar una foto desde el frente?';
 
   @override
+  String get asmSectionScreen => 'Pantalla';
+
+  @override
+  String get asmQuestionScreenSetup => '¿Con qué trabajas?';
+
+  @override
+  String get asmScreenLaptop => 'Solo portátil';
+
+  @override
+  String get asmScreenLaptopMonitor => 'Portátil + monitor externo';
+
+  @override
+  String get asmScreenMonitor => 'Un monitor';
+
+  @override
+  String get asmScreenTwoMonitors => 'Dos monitores';
+
+  @override
+  String get asmScreenSetupRequired => 'Responde primero a «¿Con qué trabajas?».';
+
+  @override
   String get asmSectionChair => 'Silla';
 
   @override

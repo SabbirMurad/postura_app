@@ -444,6 +444,34 @@
   "@asmQuestionFrontPhotoPossible": {
     "description": "Workstation questionnaire, front photo section"
   },
+  "asmSectionScreen": "Screen",
+  "@asmSectionScreen": {
+    "description": "Workstation questionnaire, section header"
+  },
+  "asmQuestionScreenSetup": "What do you work on?",
+  "@asmQuestionScreenSetup": {
+    "description": "Workstation questionnaire: which screens the person works on; the camera uses it to pick their screen in the photos"
+  },
+  "asmScreenLaptop": "Laptop only",
+  "@asmScreenLaptop": {
+    "description": "Answer to asmQuestionScreenSetup"
+  },
+  "asmScreenLaptopMonitor": "Laptop + external monitor",
+  "@asmScreenLaptopMonitor": {
+    "description": "Answer to asmQuestionScreenSetup"
+  },
+  "asmScreenMonitor": "One monitor",
+  "@asmScreenMonitor": {
+    "description": "Answer to asmQuestionScreenSetup"
+  },
+  "asmScreenTwoMonitors": "Two monitors",
+  "@asmScreenTwoMonitors": {
+    "description": "Answer to asmQuestionScreenSetup"
+  },
+  "asmScreenSetupRequired": "Please answer \"What do you work on?\" first.",
+  "@asmScreenSetupRequired": {
+    "description": "Shown when Continue is tapped before asmQuestionScreenSetup is answered"
+  },
   "asmSectionChair": "Chair",
   "@asmSectionChair": {
     "description": "Workstation questionnaire, section header"
