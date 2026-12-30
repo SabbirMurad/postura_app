@@ -19,6 +19,13 @@ private let ZOOM_SCREEN_THRESHOLD: Float = 0.25
 private let MAX_AHEAD_OF_WRIST: Float = 2.0
 private let MAX_ABOVE_EYE: Float = 0.5
 private let MAX_HEIGHT: Float = 2.2
+// With more than one screen in reach, the one kept is the one nearest the
+// person's line of sight: from the eye, forward and this many degrees down,
+// the usual resting gaze at a screen.
+private let GAZE_DOWN_DEGREES: Float = 15
+// Two boxes are the same screen when this share of the smaller one lies
+// inside the other (the model sometimes boxes one screen twice).
+private let SAME_SCREEN_OVERLAP: Float = 0.6
 // Working copy of a side photo kept for that check: short side in pixels.
 private let WORKING_SHORT_SIDE: CGFloat = 1080
 private let NMS_IOU_THRESHOLD: Float = 0.45
@@ -50,7 +57,14 @@ struct SidePoseHint {
     let hipY: Float
     let wristX: Float
     let wristY: Float
+    let eyeX: Float
     let eyeY: Float
+}
+
+/// One monitor / laptop found in a frame.
+struct ScreenDetection {
+    let box: MonitorBox
+    let confidence: Float
 }
 
 struct YoloResult {
@@ -60,6 +74,8 @@ struct YoloResult {
     var monitorConfidence: Float?
     /// Box of the most confident monitor / laptop found, or nil if none.
     var monitorBox: MonitorBox? = nil
+    /// Every monitor / laptop found, most confident first.
+    var screens: [ScreenDetection] = []
 }
 
 /// YOLOv8n person/monitor detector. Port of the Kotlin `YoloDetector`, running the
@@ -137,8 +153,9 @@ final class YoloDetector {
     /// parts and legs under the desk the crops otherwise pick up. Same as the
     /// Kotlin `YoloDetector.detectZoomed`.
     ///
-    /// Returns the most confident box (fractions of the photo) and its
-    /// confidence, or nil.
+    /// Returns the box nearest the person's line of sight (see
+    /// `pickInLineOfSight`), as fractions of the photo, and its confidence,
+    /// or nil.
     func detectZoomed(image: UIImage, hint: SidePoseHint) -> (MonitorBox, Float)? {
         guard let cg = image.cgImage else { return nil }
         let w = cg.width, h = cg.height
@@ -160,7 +177,8 @@ final class YoloDetector {
         let g = Int(Float(min(w, h)) * 0.75)
         for y in [0, h - g] { for x in [0, w - g] { crops.append((x, y, g)) } }
 
-        var best: RawDetection?
+        let aspect = Float(w) / Float(h)
+        var found: [ScreenDetection] = []
         for (x, y, s) in crops {
             guard let piece = cg.cropping(to: CGRect(x: x, y: y, width: s, height: s)),
                   let pb = YoloDetector.pixelBuffer(from: UIImage(cgImage: piece)),
@@ -168,29 +186,77 @@ final class YoloDetector {
             else { continue }
             for d in found where d.classId == TV_CLASS || d.classId == LAPTOP_CLASS {
                 // Back to fractions of the whole photo.
-                let box = RawDetection(
-                    classId: d.classId, confidence: d.confidence,
+                let box = MonitorBox(
                     left: (Float(x) + d.left * Float(s)) / Float(w),
                     top: (Float(y) + d.top * Float(s)) / Float(h),
                     right: (Float(x) + d.right * Float(s)) / Float(w),
                     bottom: (Float(y) + d.bottom * Float(s)) / Float(h))
-                let cx = (box.left + box.right) / 2
-                let cy = (box.top + box.bottom) / 2
-                if (cx - hint.shoulderX) * facing <= 0 || cy >= hint.hipY { continue }
-                // Within reach of this person, in torso lengths: on the test
-                // photos real screens were at most 1.4 ahead of the wrist,
-                // never above the eyes and at most 1.6 tall. Rejects a
-                // colleague's screen further on, a TV high on the wall or a
-                // window.
-                let ahead = (cx - hint.wristX) * Float(w) * facing / torso
-                let aboveEye = (hint.eyeY - cy) * Float(h) / torso
-                let tall = (box.bottom - box.top) * Float(h) / torso
-                if ahead > MAX_AHEAD_OF_WRIST || aboveEye > MAX_ABOVE_EYE || tall > MAX_HEIGHT { continue }
-                if best == nil || box.confidence > best!.confidence { best = box }
+                if YoloDetector.withinReach(box, hint: hint, aspect: aspect) {
+                    found.append(ScreenDetection(box: box, confidence: d.confidence))
+                }
             }
         }
-        guard let b = best else { return nil }
-        return (MonitorBox(left: b.left, top: b.top, right: b.right, bottom: b.bottom), b.confidence)
+        guard let best = YoloDetector.pickInLineOfSight(found, hint: hint, aspect: aspect) else { return nil }
+        return (best.box, best.confidence)
+    }
+
+    /// The screen this person works at, out of `screens` found on their side
+    /// photo: of the screens within their reach (see `withinReach`), the one
+    /// whose centre is nearest their line of sight, a line from the eye
+    /// forward and `GAZE_DOWN_DEGREES` down. So with two monitors, or a
+    /// monitor and a laptop, the one in front of the eyes is kept rather than
+    /// whichever the model was surest of. Boxes on the same screen count
+    /// once, as the more confident box.
+    ///
+    /// Falls back to the most confident screen when none is within reach (as
+    /// before this rule). `aspect` is the photo's width / height. Same as the
+    /// Kotlin `YoloDetector.pickInLineOfSight`.
+    static func pickInLineOfSight(_ screens: [ScreenDetection], hint: SidePoseHint?,
+                                  aspect: Float) -> ScreenDetection? {
+        let byConfidence = screens.sorted { $0.confidence > $1.confidence }
+        guard let mostConfident = byConfidence.first else { return nil }
+        guard let hint = hint else { return mostConfident }
+        var distinct: [ScreenDetection] = []
+        for s in byConfidence where !distinct.contains(where: { sameScreen($0.box, s.box) }) {
+            distinct.append(s)
+        }
+        let facing: Float = hint.wristX >= hint.shoulderX ? 1 : -1
+        func offSight(_ b: MonitorBox) -> Float {
+            let dx = ((b.left + b.right) / 2 - hint.eyeX) * aspect * facing
+            let dy = (b.top + b.bottom) / 2 - hint.eyeY
+            return abs(atan2(dy, dx) * 180 / Float.pi - GAZE_DOWN_DEGREES)
+        }
+        return distinct.filter { withinReach($0.box, hint: hint, aspect: aspect) }
+            .min { offSight($0.box) < offSight($1.box) } ?? mostConfident
+    }
+
+    /// Whether a screen can be this person's own, in torso lengths (shoulder
+    /// to hip): centre in front of the shoulder and above the hip, at most
+    /// `MAX_AHEAD_OF_WRIST` ahead of the wrist, at most `MAX_ABOVE_EYE` above
+    /// the eye and at most `MAX_HEIGHT` tall. On the test photos real screens
+    /// were at most 1.4 ahead of the wrist, never above the eyes and at most
+    /// 1.6 tall. Rejects chair parts under the desk, a colleague's screen
+    /// further on, a TV high on the wall or a window. `aspect` is the photo's
+    /// width / height.
+    static func withinReach(_ box: MonitorBox, hint: SidePoseHint, aspect: Float) -> Bool {
+        let torso = abs(hint.hipY - hint.shoulderY)
+        if torso <= 0 { return false }
+        let facing: Float = hint.wristX >= hint.shoulderX ? 1 : -1
+        let cx = (box.left + box.right) / 2
+        let cy = (box.top + box.bottom) / 2
+        if (cx - hint.shoulderX) * facing <= 0 || cy >= hint.hipY { return false }
+        let ahead = (cx - hint.wristX) * aspect * facing / torso
+        let aboveEye = (hint.eyeY - cy) / torso
+        let tall = (box.bottom - box.top) / torso
+        return ahead <= MAX_AHEAD_OF_WRIST && aboveEye <= MAX_ABOVE_EYE && tall <= MAX_HEIGHT
+    }
+
+    private static func sameScreen(_ a: MonitorBox, _ b: MonitorBox) -> Bool {
+        let iw = min(a.right, b.right) - max(a.left, b.left)
+        let ih = min(a.bottom, b.bottom) - max(a.top, b.top)
+        if iw <= 0 || ih <= 0 { return false }
+        let smaller = min((a.right - a.left) * (a.bottom - a.top), (b.right - b.left) * (b.bottom - b.top))
+        return smaller > 0 && iw * ih / smaller > SAME_SCREEN_OVERLAP
     }
 
     /// A copy of a frame (at most 1080 px on the short side, same shape),
@@ -381,6 +447,7 @@ final class YoloDetector {
         var personConf: Float?
         var monitorConf: Float?
         var monitorBox: MonitorBox?
+        var screens: [ScreenDetection] = []
         for d in detections {
             if d.classId == PERSON_CLASS {
                 hasPerson = true
@@ -388,6 +455,9 @@ final class YoloDetector {
             }
             if d.classId == TV_CLASS || d.classId == LAPTOP_CLASS {
                 hasMonitor = true
+                screens.append(ScreenDetection(
+                    box: MonitorBox(left: d.left, top: d.top, right: d.right, bottom: d.bottom),
+                    confidence: d.confidence))
                 if monitorConf == nil || d.confidence > monitorConf! {
                     monitorConf = d.confidence
                     monitorBox = MonitorBox(left: d.left, top: d.top, right: d.right, bottom: d.bottom)
@@ -396,7 +466,8 @@ final class YoloDetector {
         }
         return YoloResult(personDetected: hasPerson, monitorDetected: hasMonitor,
                           personConfidence: personConf, monitorConfidence: monitorConf,
-                          monitorBox: monitorBox)
+                          monitorBox: monitorBox,
+                          screens: screens.sorted { $0.confidence > $1.confidence })
     }
 
     private func clamp01(_ v: Float) -> Float { min(max(v, 0), 1) }

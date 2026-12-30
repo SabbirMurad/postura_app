@@ -10,6 +10,7 @@ import java.io.FileInputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.max
 import kotlin.math.min
 
@@ -30,6 +31,13 @@ private const val ZOOM_SCREEN_THRESHOLD = 0.25f
 private const val MAX_AHEAD_OF_WRIST = 2.0f
 private const val MAX_ABOVE_EYE = 0.5f
 private const val MAX_HEIGHT = 2.2f
+// With more than one screen in reach, the one kept is the one nearest the
+// person's line of sight: from the eye, forward and this many degrees down,
+// the usual resting gaze at a screen.
+private const val GAZE_DOWN_DEGREES = 15.0
+// Two boxes are the same screen when this share of the smaller one lies
+// inside the other (the model sometimes boxes one screen twice).
+private const val SAME_SCREEN_OVERLAP = 0.6f
 // Working copy of a side photo kept for that check: short side in pixels.
 private const val WORKING_SHORT_SIDE = 1080
 private const val NMS_IOU_THRESHOLD = 0.45f
@@ -61,8 +69,12 @@ data class SidePoseHint(
     val hipY: Float,
     val wristX: Float,
     val wristY: Float,
+    val eyeX: Float,
     val eyeY: Float,
 )
+
+/** One monitor / laptop found in a frame. */
+data class ScreenDetection(val box: MonitorBox, val confidence: Float)
 
 data class YoloResult(
     val personDetected: Boolean,
@@ -71,6 +83,8 @@ data class YoloResult(
     val monitorConfidence: Float?,
     /** Box of the most confident monitor / laptop found, or null if none. */
     val monitorBox: MonitorBox? = null,
+    /** Every monitor / laptop found, most confident first. */
+    val screens: List<ScreenDetection> = emptyList(),
 )
 
 class YoloDetector(context: Context) {
@@ -124,7 +138,8 @@ class YoloDetector(context: Context) {
      * 90 side photos from the test server: the screen was found in 78
      * instead of 51, with every box on the screen.
      *
-     * Returns the most confident box (fractions of the photo), or null.
+     * Returns the box nearest the person's line of sight (see
+     * [pickInLineOfSight]), as fractions of the photo, or null.
      */
     fun detectZoomed(bitmap: Bitmap, hint: SidePoseHint): Pair<MonitorBox, Float>? {
         val w = bitmap.width; val h = bitmap.height
@@ -149,7 +164,7 @@ class YoloDetector(context: Context) {
         val g = (min(w, h) * 0.75f).toInt()
         for (y in intArrayOf(0, h - g)) for (x in intArrayOf(0, w - g)) crops.add(intArrayOf(x, y, g))
 
-        var best: RawDetection? = null
+        val found = mutableListOf<ScreenDetection>()
         for ((x, y, s) in crops) {
             val crop = Bitmap.createBitmap(bitmap, x, y, s, s)
             val output = Array(1) { Array(84) { FloatArray(NUM_CANDIDATES) } }
@@ -162,23 +177,13 @@ class YoloDetector(context: Context) {
                     left = (x + d.left * s) / w, top = (y + d.top * s) / h,
                     right = (x + d.right * s) / w, bottom = (y + d.bottom * s) / h,
                 )
-                val cx = (box.left + box.right) / 2f
-                val cy = (box.top + box.bottom) / 2f
-                val inFront = (cx - hint.shoulderX) * facing > 0f
-                if (!inFront || cy >= hint.hipY) continue
-                // Within reach of this person, in torso lengths: on the test
-                // photos real screens were at most 1.4 ahead of the wrist,
-                // never above the eyes and at most 1.6 tall. Rejects a
-                // colleague's screen further on, a TV high on the wall or a
-                // window.
-                val ahead = (cx - hint.wristX) * w * facing / torso
-                val aboveEye = (hint.eyeY - cy) * h / torso
-                val tall = (box.bottom - box.top) * h / torso
-                if (ahead > MAX_AHEAD_OF_WRIST || aboveEye > MAX_ABOVE_EYE || tall > MAX_HEIGHT) continue
-                if (best == null || box.confidence > best!!.confidence) best = box
+                val screen = ScreenDetection(
+                    MonitorBox(box.left, box.top, box.right, box.bottom), box.confidence)
+                if (withinReach(screen.box, hint, w.toFloat() / h)) found.add(screen)
             }
         }
-        return best?.let { MonitorBox(it.left, it.top, it.right, it.bottom) to it.confidence }
+        val best = pickInLineOfSight(found, hint, w.toFloat() / h) ?: return null
+        return best.box to best.confidence
     }
 
     private fun run(input: ByteBuffer): YoloResult {
@@ -345,6 +350,7 @@ class YoloDetector(context: Context) {
         var hasPerson = false; var hasMonitor = false
         var personConf: Float? = null; var monitorConf: Float? = null
         var monitorBox: MonitorBox? = null
+        val screens = mutableListOf<ScreenDetection>()
         for (d in detections) {
             if (d.classId == PERSON_CLASS) {
                 hasPerson = true
@@ -352,13 +358,15 @@ class YoloDetector(context: Context) {
             }
             if (d.classId == TV_CLASS || d.classId == LAPTOP_CLASS) {
                 hasMonitor = true
+                screens.add(ScreenDetection(MonitorBox(d.left, d.top, d.right, d.bottom), d.confidence))
                 if (monitorConf == null || d.confidence > monitorConf!!) {
                     monitorConf = d.confidence
                     monitorBox = MonitorBox(d.left, d.top, d.right, d.bottom)
                 }
             }
         }
-        return YoloResult(hasPerson, hasMonitor, personConf, monitorConf, monitorBox)
+        return YoloResult(hasPerson, hasMonitor, personConf, monitorConf, monitorBox,
+            screens.sortedByDescending { it.confidence })
     }
 
     fun dispose() {
@@ -368,6 +376,71 @@ class YoloDetector(context: Context) {
     }
 
     companion object {
+        /**
+         * The screen this person works at, out of [screens] found on their side
+         * photo: of the screens within their reach (see [withinReach]), the one
+         * whose centre is nearest their line of sight, a line from the eye
+         * forward and [GAZE_DOWN_DEGREES] down. So with two monitors, or a
+         * monitor and a laptop, the one in front of the eyes is kept rather
+         * than whichever the model was surest of. Boxes on the same screen
+         * count once, as the more confident box.
+         *
+         * Falls back to the most confident screen when none is within reach
+         * (as before this rule). [aspect] is the photo's width / height.
+         */
+        fun pickInLineOfSight(
+            screens: List<ScreenDetection>,
+            hint: SidePoseHint?,
+            aspect: Float,
+        ): ScreenDetection? {
+            val byConfidence = screens.sortedByDescending { it.confidence }
+            val mostConfident = byConfidence.firstOrNull() ?: return null
+            if (hint == null) return mostConfident
+            val distinct = mutableListOf<ScreenDetection>()
+            for (s in byConfidence) {
+                if (distinct.none { sameScreen(it.box, s.box) }) distinct.add(s)
+            }
+            val facing = if (hint.wristX >= hint.shoulderX) 1f else -1f
+            fun offSight(b: MonitorBox): Double {
+                val dx = ((b.left + b.right) / 2f - hint.eyeX) * aspect * facing
+                val dy = (b.top + b.bottom) / 2f - hint.eyeY
+                return abs(Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())) - GAZE_DOWN_DEGREES)
+            }
+            return distinct.filter { withinReach(it.box, hint, aspect) }
+                .minByOrNull { offSight(it.box) } ?: mostConfident
+        }
+
+        /**
+         * Whether a screen can be this person's own, in torso lengths
+         * (shoulder to hip): centre in front of the shoulder and above the
+         * hip, at most [MAX_AHEAD_OF_WRIST] ahead of the wrist, at most
+         * [MAX_ABOVE_EYE] above the eye and at most [MAX_HEIGHT] tall. On the
+         * test photos real screens were at most 1.4 ahead of the wrist, never
+         * above the eyes and at most 1.6 tall. Rejects chair parts under the
+         * desk, a colleague's screen further on, a TV high on the wall or a
+         * window. [aspect] is the photo's width / height.
+         */
+        fun withinReach(box: MonitorBox, hint: SidePoseHint, aspect: Float): Boolean {
+            val torso = abs(hint.hipY - hint.shoulderY)
+            if (torso <= 0f) return false
+            val facing = if (hint.wristX >= hint.shoulderX) 1f else -1f
+            val cx = (box.left + box.right) / 2f
+            val cy = (box.top + box.bottom) / 2f
+            if ((cx - hint.shoulderX) * facing <= 0f || cy >= hint.hipY) return false
+            val ahead = (cx - hint.wristX) * aspect * facing / torso
+            val aboveEye = (hint.eyeY - cy) / torso
+            val tall = (box.bottom - box.top) / torso
+            return ahead <= MAX_AHEAD_OF_WRIST && aboveEye <= MAX_ABOVE_EYE && tall <= MAX_HEIGHT
+        }
+
+        private fun sameScreen(a: MonitorBox, b: MonitorBox): Boolean {
+            val iw = min(a.right, b.right) - max(a.left, b.left)
+            val ih = min(a.bottom, b.bottom) - max(a.top, b.top)
+            if (iw <= 0f || ih <= 0f) return false
+            val smaller = min((a.right - a.left) * (a.bottom - a.top), (b.right - b.left) * (b.bottom - b.top))
+            return smaller > 0f && iw * ih / smaller > SAME_SCREEN_OVERLAP
+        }
+
         /** A copy of a frame (at most 1080 px on the short side, same shape),
          *  kept until the photos are checked for a monitor after the last
          *  shot. Big enough for [detectZoomed]'s crops to add detail. */

@@ -1322,7 +1322,15 @@ class PoseDetectionActivity : AppCompatActivity() {
                 if (detector == null) return null
                 return try {
                     val first = detector.detect(frame)
-                    if (first.monitorDetected || hint == null) return first
+                    if (first.monitorDetected) {
+                        // More than one screen: keep the one in the person's
+                        // line of sight, not the one the model is surest of.
+                        val aspect = frame.width.toFloat() / frame.height
+                        val pick = YoloDetector.pickInLineOfSight(first.screens, hint, aspect)
+                            ?: return first
+                        return first.copy(monitorConfidence = pick.confidence, monitorBox = pick.box)
+                    }
+                    if (hint == null) return first
                     // Nothing found on the whole photo: look again, zoomed in.
                     val zoomed = detector.detectZoomed(frame, hint) ?: return first
                     first.copy(
@@ -1362,7 +1370,7 @@ class PoseDetectionActivity : AppCompatActivity() {
         val hip = p(if (left) 23 else 24) ?: return null
         val wrist = p(if (left) 15 else 16) ?: return null
         val eye = p(if (left) 2 else 5) ?: return null
-        return SidePoseHint(shoulder.x, shoulder.y, hip.y, wrist.x, wrist.y, eye.y)
+        return SidePoseHint(shoulder.x, shoulder.y, hip.y, wrist.x, wrist.y, eye.x, eye.y)
     }
 
     /**

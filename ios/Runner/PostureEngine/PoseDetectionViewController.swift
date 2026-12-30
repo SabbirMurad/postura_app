@@ -1218,6 +1218,15 @@ final class PoseDetectionViewController: UIViewController {
             func check(_ frame: UIImage, _ hint: SidePoseHint?) -> YoloResult? {
                 guard let detector = detector,
                       var result = detector.detect(image: frame) else { return nil }
+                // More than one screen: keep the one in the person's line of
+                // sight, not the one the model is surest of.
+                if result.monitorDetected, frame.size.height > 0,
+                   let pick = YoloDetector.pickInLineOfSight(
+                       result.screens, hint: hint,
+                       aspect: Float(frame.size.width / frame.size.height)) {
+                    result.monitorConfidence = pick.confidence
+                    result.monitorBox = pick.box
+                }
                 // Nothing found on the whole photo: look again, zoomed in.
                 if !result.monitorDetected, let hint = hint,
                    let zoomed = detector.detectZoomed(image: frame, hint: hint) {
@@ -1258,7 +1267,7 @@ final class PoseDetectionViewController: UIViewController {
         guard let shoulder = p(left ? 11 : 12), let hip = p(left ? 23 : 24),
               let wrist = p(left ? 15 : 16), let eye = p(left ? 2 : 5) else { return nil }
         return SidePoseHint(shoulderX: shoulder.x, shoulderY: shoulder.y, hipY: hip.y,
-                            wristX: wrist.x, wristY: wrist.y, eyeY: eye.y)
+                            wristX: wrist.x, wristY: wrist.y, eyeX: eye.x, eyeY: eye.y)
     }
 
     /// Draws the detected monitor's bounding box on a side photo, split into
