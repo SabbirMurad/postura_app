@@ -178,7 +178,7 @@ final class YoloDetector {
         for y in [0, h - g] { for x in [0, w - g] { crops.append((x, y, g)) } }
 
         let aspect = Float(w) / Float(h)
-        var found: [ScreenDetection] = []
+        var inReach: [ScreenDetection] = []
         for (x, y, s) in crops {
             guard let piece = cg.cropping(to: CGRect(x: x, y: y, width: s, height: s)),
                   let pb = YoloDetector.pixelBuffer(from: UIImage(cgImage: piece)),
@@ -192,11 +192,11 @@ final class YoloDetector {
                     right: (Float(x) + d.right * Float(s)) / Float(w),
                     bottom: (Float(y) + d.bottom * Float(s)) / Float(h))
                 if YoloDetector.withinReach(box, hint: hint, aspect: aspect) {
-                    found.append(ScreenDetection(box: box, confidence: d.confidence))
+                    inReach.append(ScreenDetection(box: box, confidence: d.confidence))
                 }
             }
         }
-        guard let best = YoloDetector.pickInLineOfSight(found, hint: hint, aspect: aspect) else { return nil }
+        guard let best = YoloDetector.pickInLineOfSight(inReach, hint: hint, aspect: aspect) else { return nil }
         return (best.box, best.confidence)
     }
 
